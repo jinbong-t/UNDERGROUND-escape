@@ -293,6 +293,35 @@
   .cover .flash{position:absolute;inset:0;background:#fff3d6;opacity:0;z-index:4;pointer-events:none}
   .cover.open .flash{animation:cflash 1.4s .7s}
   @keyframes cflash{0%{opacity:0}30%{opacity:.85}100%{opacity:0}}
+  /* ===== 비상배전반 (색깔 로커 스위치) ===== */
+  .brk2{position:relative;display:grid;grid-template-columns:1fr 92px;gap:10px;padding:34px 14px 12px;border-radius:8px;background:linear-gradient(180deg,#8d949b,#6f767d);border:3px solid #3b4046;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 6px rgba(0,0,0,.35)}
+  .ebp-sc{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eee,#555)}.ebp-sc.s1{left:8px;top:8px}.ebp-sc.s2{right:8px;top:8px}
+  .ebp-tag{position:absolute;left:22px;top:-12px;transform:rotate(-4deg);background:#efe2c2;color:#2b241a;font-family:"Nanum Brush Script","Gowun Batang",serif;font-size:22px;font-weight:900;padding:2px 16px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .ebp-tag::before,.ebp-tag::after{content:"";position:absolute;top:-6px;width:26px;height:14px;background:rgba(170,160,130,.7)}.ebp-tag::before{left:-10px;transform:rotate(-30deg)}.ebp-tag::after{right:-10px;transform:rotate(30deg)}
+  .ebp-main{display:flex;flex-direction:column;background:#5d646b;border:2px solid #474d53;border-radius:4px;padding:8px 6px 6px}
+  .ebp-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;position:relative;z-index:1}
+  .brk2 .sw{zoom:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,#e8eaec,#c4c8cc);border:2px solid #2f3337;border-radius:5px;padding:4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#222}
+  .rk-on,.rk-off{font-family:"IBM Plex Mono",monospace;font-weight:800;font-size:12px;letter-spacing:.04em}
+  .rk-well{width:62%;aspect-ratio:.62;background:#15171a;border-radius:3px;padding:3px;perspective:160px;box-shadow:inset 0 2px 4px #000}
+  .rk{display:block;width:100%;height:100%;border-radius:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%);transform-origin:50% 50%;transform:rotateX(-24deg);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000);transition:transform .09s,box-shadow .09s}
+  .brk2 .sw.on .rk{transform:rotateX(24deg);box-shadow:0 -6px 0 color-mix(in srgb,var(--c) 55%,#000);background:linear-gradient(0deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
+  .brk2 .sw.on .rk-on{color:#0e7a36}.brk2 .sw:not(.on) .rk-off{color:#9b1d14}
+  .ebp-pcb{display:block;width:100%;height:78px;margin-top:-4px}
+  .dev-switch .dev-label{display:none}.brk2{margin-top:14px}
+  .brk2 .sw.on .rk-well{box-shadow:inset 0 2px 4px #000,0 0 12px 2px color-mix(in srgb,var(--c) 70%,transparent)}
+  .ebp-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#5d646b;border:2px solid #474d53;border-radius:4px;padding:8px 4px}
+  .ebp-gauge{width:76px}.ebp-gauge .ndl{transform-origin:40px 46px;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+  .brk2.ok .ebp-gauge .ndl{transform:rotate(120deg)}
+  .ebp-lbl{font-size:10px;font-weight:800;color:#f1f3f5;text-align:center;line-height:1.2}
+  .ebp-lamp{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a6b4f,#16301b);border:2px solid #222}
+  .brk2.ok .ebp-lamp{background:radial-gradient(circle at 35% 30%,#eaffea,#4cff7a 45%,#119a3a);box-shadow:0 0 16px 4px rgba(76,255,122,.8)}
+  .dev-years{align-items:stretch}.dev-years>.dev-r{display:flex;flex-direction:column;justify-content:center}
+  .ykeys{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .ok-it.yk{text-align:center;padding:14px 0 10px;font-size:28px;font-family:"Gowun Batang",serif}
+  .ord-yr{margin-left:auto;display:flex;align-items:baseline;gap:3px;font-family:"Gowun Batang",serif;font-size:22px;color:#2a1e10}
+  .ord-yr b{display:inline-block;min-width:16px;text-align:center;border-bottom:1.5px solid rgba(90,50,15,.45)}
+  .ord-yr em{font-style:normal;font-size:14px;opacity:.7;margin-left:3px}
+  .ord.cur .ord-yr b{border-bottom-color:#b3261e}
   /* ===== 태블릿 한 화면 맞춤 ===== */
   html,body{overscroll-behavior:none}
   @media (orientation:landscape){
@@ -778,8 +807,9 @@ const ROOM_UI = {
   4: { style: "term", name: "서버 단말기", code: "SERVER TERMINAL · ROOT" },
   5: { style: "pad", skin: "analyzer", name: "잔류 성분 분석기", code: "RESIDUE ANALYZER" },
   6: { style: "dial", skin: "antique", name: "비밀 서고 금고", code: "1926 · 秘密書庫" },
-  "6sub": { style: "wood", name: "서고 금고 자물쇠", code: "木函 · 100年" },
+  "6sub": { style: "wood", name: "금고통 자물쇠", code: "木函 · 100年" },
   "6order": { style: "order", name: "100년사 연혁 복원대", code: "沿革 · 1926–2026" },
+  "6years": { style: "years", name: "100년사 연혁 복원대", code: "沿革 · 1926–2026" },
   "4sub": { style: "switch", name: "6구 비상 배전반", code: "EMERGENCY BREAKER · 6CH" },
   final: { style: "dial", skin: "steel", name: "사물함 자물쇠", code: "LOCKER LOCK" },
   teacher: { style: "pad", skin: "vault", name: "교사 확인 단말", code: "AUTHORIZATION" } };
@@ -799,15 +829,27 @@ function dispHTML(text, kp, mode) {            // mode: undefined | "spin" | "ok
     return `${kp.skin === "antique" ? `<div class="plate">京城 · 一九二六 · 秘密書庫</div>` : ""}<div class="wheels${okc}">${[...v].map((ch, i) => { const d = +ch || 0;
       return `<div class="wheel" data-i="${i}"><button data-act="dial" data-i="${i}" data-d="1">▲</button><div class="n side">${(d + 1) % 10}</div><div class="n cur">${d}</div><div class="n side">${(d + 9) % 10}</div><button data-act="dial" data-i="${i}" data-d="-1">▼</button></div>`; }).join("")}</div>`;
   }
-  if (kp.style === "switch") {
-    const L = ["PWR", "ISO", "GEN", "VNT", "SEC", "SYS"], v = (t + "0".repeat(n)).slice(0, n);
-    return `<div class="brk${okc}">${[...v].map((ch, i) => `<button class="sw ${ch === "1" ? "on" : ""}" data-act="sw" data-i="${i}"><span class="sw-lamp"></span><span class="sw-plate"><span class="on-t">ON</span><span class="sw-nut"></span><span class="sw-lever"></span><span class="off-t">OFF</span></span><b>${L[i] || "CH" + (i + 1)}</b><i>${ch === "1" ? "1" : "0"}</i></button>`).join("")}</div>`;
+  if (kp.style === "switch") {   // 색깔 로커 스위치 6개 (왼쪽부터 빨강·파랑·노랑·초록·보라·주황) — 이름은 교실 단서로 찾음
+    const C = ["#e53935", "#1e88e5", "#fdd835", "#43a047", "#8e24aa", "#fb8c00"], v = (t + "0".repeat(n)).slice(0, n);
+    const wires = C.map((c, i) => { const x = 50 + i * 100; return `<path d="M${x} 0 C ${x - 30} 30, ${x + 40} 40, ${x + (i % 2 ? -18 : 22)} 70 S ${x + 10} 100, ${x} 118" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x} 0 C ${x - 30} 30, ${x + 40} 40, ${x + (i % 2 ? -18 : 22)} 70 S ${x + 10} 100, ${x} 118" stroke="#000" stroke-opacity=".25" stroke-width="1.2" fill="none" transform="translate(1.5 1.5)"/>`; }).join("");
+    const chips = [70, 190, 300, 410, 520].map((x, i) => `<rect x="${x}" y="${58 + (i % 2) * 14}" width="${i === 2 ? 46 : 34}" height="${i === 2 ? 40 : 26}" rx="2" fill="#1d1f22"/>` + Array.from({ length: 5 }, (_, j) => `<rect x="${x + 3 + j * 6}" y="${54 + (i % 2) * 14}" width="2.2" height="4" fill="#b7bcc2"/>`).join("")).join("");
+    return `<div class="brk2${okc}"><div class="ebp-tag">비상배전반</div><i class="ebp-sc s1"></i><i class="ebp-sc s2"></i>
+      <div class="ebp-main"><div class="ebp-row">${[...v].map((ch, i) => `<button class="sw ${ch === "1" ? "on" : ""}" data-act="sw" data-i="${i}" style="--c:${C[i]}" aria-label="스위치 ${i + 1}"><span class="rk-on">ON</span><span class="rk-well"><span class="rk"></span></span><span class="rk-off">OFF</span><i hidden>${ch}</i></button>`).join("")}</div>
+      <svg class="ebp-pcb" viewBox="0 0 600 125" preserveAspectRatio="none"><rect x="4" y="44" width="592" height="78" rx="4" fill="#24402c" stroke="#13261a" stroke-width="3"/><g stroke="#3d6b47" stroke-width="1.4" fill="none"><path d="M20 70 H120 V100 H260 M300 112 H420 V80 H580 M40 110 H90 M470 60 H560"/></g>${chips}${wires}</svg></div>
+      <div class="ebp-side"><svg viewBox="0 0 80 56" class="ebp-gauge"><rect x="2" y="2" width="76" height="52" rx="4" fill="#e9ecef" stroke="#2b2f33" stroke-width="3"/><path d="M14 44 A28 28 0 0 1 66 44" fill="none" stroke="#555" stroke-width="1.5"/>${Array.from({ length: 7 }, (_, j) => { const a = Math.PI + j * Math.PI / 6; return `<line x1="${40 + 24 * Math.cos(a)}" y1="${46 + 24 * Math.sin(a)}" x2="${40 + 28 * Math.cos(a)}" y2="${46 + 28 * Math.sin(a)}" stroke="#333" stroke-width="1.4"/>`; }).join("")}<line class="ndl" x1="40" y1="46" x2="18" y2="34" stroke="#c62828" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="46" r="3" fill="#222"/></svg>
+        <div class="ebp-lbl">전원 복구 완료</div><div class="ebp-lamp"></div></div></div>`;
   }
   if (kp.style === "order") {
     const items = kp.items || []; let h = "";
     for (let i = 0; i < n; i++) { const ch = t[i], it = ch ? items[+ch - 1] : "";
       h += `<div class="ord${ch ? " on" : ""}${ch && i === t.length - 1 && !mode ? " fresh" : ""}"><span class="ord-n">${i + 1}</span><span class="ord-t">${ch ? esc(it || ch) : "· · · · · ·"}</span><span class="ord-y">${ch ? "" : "____년"}</span></div>`; }
     return `<div class="ordwrap${okc}"><div class="ord-head"><span class="t">학교 연혁표</span><span class="s">ARCHIVE · 1926 —</span></div><div class="ord-cap">훼손된 기록을 오래된 순서대로 다시 배열하시오</div><div class="ord-list">${h}</div><div class="ord-seal">복원<br>완료</div></div>`;
+  }
+  if (kp.style === "years") {   // 역사: 사건 연도를 오래된 순서대로 입력 (4자리 × 5줄)
+    const rows = Math.round(n / 4) || 5; let h = "";
+    for (let i = 0; i < rows; i++) { const y = t.slice(i * 4, i * 4 + 4), cur = t.length >= i * 4 && t.length < i * 4 + 4 && !mode;
+      h += `<div class="ord${y.length === 4 ? " on" : ""}${cur ? " cur" : ""}"><span class="ord-n">${i + 1}</span><span class="ord-t">${i + 1}번째 사건</span><span class="ord-yr">${[0, 1, 2, 3].map(j => `<b>${y[j] ? esc(y[j]) : "_"}</b>`).join("")}<em>년</em></span></div>`; }
+    return `<div class="ordwrap${okc}"><div class="ord-head"><span class="t">학교 연혁표</span><span class="s">ARCHIVE · 1926 —</span></div><div class="ord-cap">사료에서 찾은 사건 연도를 오래된 순서대로 적으시오</div><div class="ord-list">${h}</div><div class="ord-seal">복원<br>완료</div></div>`;
   }
   if (kp.style === "wood") {
     const HJ = "〇一二三四五六七八九";
@@ -846,6 +888,8 @@ function keysHTML(kp, act) {
   if (kp.style === "order") { const used = String(kp.value || "");
     return `<div class="ordkeys">${(kp.items || []).map((it, i) => `<button class="ok-it" data-act="${act.key}" data-v="${i + 1}" ${used.includes(String(i + 1)) ? "disabled" : ""}><small>史料-0${i + 1}</small>${esc(it)}</button>`).join("")}</div>
     <div class="tbar"><button class="wk2 sw2" data-act="${act.back}">한 칸 빼기</button><button class="wk2 sw2" data-act="${act.clear}">처음부터</button></div>`; }
+  if (kp.style === "years") return `<div class="ykeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button class="ok-it yk" data-act="${act.key}" data-v="${n}">${n}</button>`).join("")}</div>
+    <div class="tbar"><button class="wk2 sw2" data-act="${act.back}">한 칸 지우기</button><button class="wk2 sw2" data-act="${act.clear}">처음부터</button></div>`;
   if (kp.style === "dial") return `<div class="dial-hint">바퀴 위▲를 누르면 올라가고, 아래▼를 누르면 내려가요 · 위아래로 밀어도 돌아가요</div>`;
   if (kp.style === "wood") { const HJ = "〇一二三四五六七八九";
     return `<div class="wkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button class="wk" data-act="${act.key}" data-v="${n}"><b>${HJ[n]}</b><i>${n}</i></button>`).join("")}</div>
@@ -865,12 +909,12 @@ function device(key, kp, act) {
   if (u.style === "dial" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
   S.kp = kp; S.kpField = act.field || "";
   if (u.style === "switch" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
-  const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : u.style === "order" ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 열기" : act.label;
-  return `<div class="dev dev-${u.style} skin-${u.skin || "none"}">
+  const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : (u.style === "order" || u.style === "years") ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 열기" : act.label;
+  return `<div class="dev dev-${u.style}${u.style === "years" ? " dev-order" : ""} skin-${u.skin || "none"}">
     ${u.style === "wood" ? `<i class="brass b1"></i><i class="brass b2"></i><i class="brass b3"></i><i class="brass b4"></i>` : ""}
     ${u.style === "pad" || u.style === "dial" ? `<i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>` : ""}
     <div class="dev-l"><div class="dev-head"><span class="led"></span><span class="dev-name">${u.name}</span>${act.extraHead || ""}<span class="dev-code">${u.code}</span></div>
-    ${["pad", "dial", "wood", "switch", "order"].includes(u.style) ? `<div class="dev-label">${esc(kp.label)}${kp.len ? ` · ${kp.len}자리` : ""}</div>` : ""}
+    ${["pad", "dial", "wood", "switch", "order", "years"].includes(u.style) ? `<div class="dev-label">${esc(kp.label)}${kp.len ? ` · ${kp.len}자리` : ""}</div>` : ""}
     <div id="disp" class="disp-wrap">${dispHTML(kp.value, kp)}</div>
     <div id="cmsg" class="cmsg">${act.msg != null ? act.msg : S.msg}</div></div>
     <div class="dev-r">${keysHTML(kp, act)}
@@ -903,6 +947,7 @@ function renderRoomPlay(r, rs) {
   const val = S.input[r + ":" + active.id] || "";
   const alpha = active.alpha != null ? !!active.alpha : rc.keypad === "alpha";
   const reveals = codes.filter(c => !c.main && subsDone[c.id] && c.reveal);
+  const hintCap = S.events.filter(e => e.type === "hint" && e.room === r).length >= HINT_MAX;
   const noHints = r === 1 || !(rc.missions || []).some(m => m.h1 || m.h2);   // 국어(사건 진술 모순 분석실)는 힌트 없음
   const opened = (m, l) => S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
   $app.innerHTML = `<div class="fade">${header(`<span class="mute">ROUND ${S.team.roundIdx + 1}/6</span>`)}
@@ -920,13 +965,13 @@ function renderRoomPlay(r, rs) {
     </div>
     <div class="md:col-span-2 space-y-4">
       ${noHints ? `<div class="panel p-5"><div class="font-bold mb-2">수사 본부 통신</div><p class="text-sm mute leading-relaxed">이 방은 <b class="gold">힌트가 없습니다.</b> 모둠원과 함께 활동지의 단서를 끝까지 추리하세요.${rc.wrongLock ? `<br>오답을 입력하면 <b style="color:var(--red)">${rc.wrongLock}초 동안</b> 입력할 수 없어요.` : ""}</p></div>` : `<div class="panel p-5">
-        <div class="flex items-center justify-between mb-3"><div class="font-bold">수사 본부 통신 <span class="mute text-sm">(힌트)</span></div><div class="text-xs mute">1단계 -5 · 2단계 -10</div></div>
+        <div class="flex items-center justify-between mb-3"><div class="font-bold">수사 본부 통신 <span class="mute text-sm">(힌트)</span></div><div class="text-xs mute text-right" style="white-space:nowrap">남은 힌트 <b class="gold">${Math.max(0, HINT_MAX - S.events.filter(e => e.type === "hint" && e.room === r).length)}/${HINT_MAX}</b><br>1단계 -5 · 2단계 -10</div></div>
         <div class="space-y-3">${(rc.missions || []).map((m, i) => {
           const o1 = opened(i, 1), o2 = opened(i, 2);
           return `<div class="rounded-xl p-3" style="background:#241b13">
             <div class="text-sm font-semibold mb-2">${esc(m.name)}</div>
-            <div class="flex gap-2"><button class="btn btn-line flex-1 py-2 text-sm" data-act="hint" data-m="${i}" data-l="1" ${m.h1 ? "" : "disabled"}>${o1 ? "1단계 다시 보기" : "1단계 힌트"}</button>
-            <button class="btn btn-line flex-1 py-2 text-sm" data-act="hint" data-m="${i}" data-l="2" ${m.h2 && o1 ? "" : "disabled"}>${o2 ? "2단계 다시 보기" : "2단계 힌트"}</button></div></div>`;
+            <div class="flex gap-2"><button class="btn btn-line flex-1 py-2 text-sm" data-act="hint" data-m="${i}" data-l="1" ${m.h1 && (o1 || !hintCap) ? "" : "disabled"}>${o1 ? "1단계 다시 보기" : "1단계 힌트"}</button>
+            <button class="btn btn-line flex-1 py-2 text-sm" data-act="hint" data-m="${i}" data-l="2" ${m.h2 && o1 && (o2 || !hintCap) ? "" : "disabled"}>${o2 ? "2단계 다시 보기" : "2단계 힌트"}</button></div></div>`;
         }).join("")}</div>
       </div>`}
       <div class="panel p-4 flex items-center justify-between"><div class="text-sm mute">이 방 점수 <b class="gold text-lg">${Math.max(50, 100 - Math.min(2 * sc.wrong, 20) - 5 * sc.h1 - 10 * sc.h2)}</b>점 · 오답 ${sc.wrong} · 힌트 ${sc.h1 + sc.h2}</div><button class="btn btn-line py-2 text-sm" data-act="suspects">용의자 DB</button></div>
@@ -965,9 +1010,9 @@ async function submitCode(codeId) {
   if (h === code.hash) {
     S.anim = true;
     const cAlpha = code.alpha != null ? !!code.alpha : rc.keypad === "alpha";
-    if (code.ui && ROOM_UI[code.ui] && ROOM_UI[code.ui].style === "switch") { const brk = document.querySelector(".brk"); SFX.powerUp();
+    if (code.ui && ROOM_UI[code.ui] && ROOM_UI[code.ui].style === "switch") { const brk = document.querySelector(".brk2"); SFX.powerUp();
       if (brk) { brk.querySelectorAll(".sw-lamp").forEach((l, j) => l.style.animationDelay = (j * .12) + "s"); brk.classList.add("boot", "ok"); } await sleep(1300); }
-    else if (code.type === "order") { const d = document.getElementById("disp"); d && (d.innerHTML = dispHTML(v, Object.assign({}, S.kp, { value: v }), "ok")); setTimeout(() => SFX.stamp(), 250); await sleep(1300); }
+    else if (code.type === "order" || code.ui === "6years") { const d = document.getElementById("disp"); d && (d.innerHTML = dispHTML(v, Object.assign({}, S.kp, { value: v }), "ok")); setTimeout(() => SFX.stamp(), 250); await sleep(1300); }
     else await scrambleTo(v.toUpperCase(), cAlpha, code.main ? 1200 : 700);
     SFX.unlock();
     await fx("ok", "ACCESS GRANTED", code.main ? `${ROOM_NAMES[r]} 봉인 해제` : esc(code.label) + " 해제", code.main ? 1300 : 900);
@@ -992,6 +1037,7 @@ async function submitCode(codeId) {
   }
   S.busy = false; render();
 }
+const HINT_MAX = 2;
 function openHint(m, l) {
   const r = curRoom(), mis = S.config.rooms[r].missions[m];
   const already = S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
@@ -1005,6 +1051,8 @@ function openHint(m, l) {
     setTimeout(step, 380);
   };
   if (already) return show();
+  const used = S.events.filter(e => e.type === "hint" && e.room === r).length;   // 방 전체 힌트는 최대 2회
+  if (used >= HINT_MAX) { S.msg = `<span style="color:var(--red)">이 방의 힌트는 최대 ${HINT_MAX}번까지 쓸 수 있어요. 이미 연 힌트는 다시 볼 수 있어요.</span>`; return render(); }
   $modal.innerHTML = `<div class="modal"><div class="panel p-6 max-w-md w-full fade">
     <div class="serif text-xl font-bold mb-2">${l}단계 힌트를 열까요?</div><p class="mute mb-6">이 방 점수에서 <b style="color:var(--red)">-${l === 1 ? 5 : 10}점</b> 감점됩니다. 한 번 연 힌트는 다시 봐도 감점되지 않아요.</p>
     <div class="flex gap-2"><button class="btn btn-line flex-1" data-act="closeModal">취소</button><button class="btn btn-gold flex-1" data-act="hintYes" data-m="${m}" data-l="${l}">열기</button></div></div></div>`;
@@ -1285,7 +1333,7 @@ document.addEventListener("click", async e => {
   if (a === "videoDone") { const bt = document.getElementById("vdone"); if (bt && bt.disabled) return; }
   if (a === "videoDone") return DB.update("teams/" + S.teamId, { stage: "popup" });
   if (a === "popupOk") { $modal.innerHTML = ""; return DB.update("teams/" + S.teamId, { stage: "rooms" }); }
-  if (a === "start") { SFX.start(); fx("gold", "MISSION START", `${ROOM_NAMES[curRoom()]} · 15:00`, 1000); return startRoom(); }
+  if (a === "start") { SFX.start(); fx("gold", "MISSION START", `${ROOM_NAMES[curRoom()]} · 15:00`, 1000); const sr = curRoom(); const p = startRoom(); if (sr === 1 && appUrl(1)) setTimeout(() => openRoomApp(1), 1300); return p; }   // 국어: 시작하면 전용 앱 자동 열기
   if (a === "suspects") return showSuspects();
   if (a === "arrive") { S.msg = ""; return DB.tx("teams/" + S.teamId, cur => { const r = cur.route[cur.roundIdx]; return (cur.rooms[r] && cur.rooms[r].delivered && cur.roundIdx < 5) ? { roundIdx: cur.roundIdx + 1 } : null; }); }
   if (a === "toWarrant") return DB.update("teams/" + S.teamId, { stage: "warrant" });
