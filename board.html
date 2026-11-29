@@ -147,7 +147,7 @@ function teamInfo(t) {
   else if (t.stage === "popup") { stage = "브리핑"; room = "수사관 배지 발급"; }
   else if (t.stage === "warrant") { stage = t.finalUnlocked ? "최종 단계" : "영장 심사"; room = t.finalUnlocked ? "사물함 자물쇠 해제 중" : "체포 영장 작성"; }
   else if (t.stage === "rooms" && r) {
-    room = ROOM_NAMES[r];
+    room = RN(r);
     if (rs.status === "running") { stage = `ROUND ${t.roundIdx + 1}/6 · 수사 중`; left = (rs.startAt + (ROOM_SEC + Number(rs.adjust || 0)) * 1000 - DB.now()) / 1000; }
     else if (rs.status === "solved") stage = rs.delivered ? "다음 방으로 이동" : "봉인 해제 · 증거 수령 대기";
     else if (rs.status === "timeout") stage = rs.delivered ? "다음 방으로 이동" : "시간 초과 · 증거 수령 대기";

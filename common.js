@@ -18,13 +18,17 @@ const ROOM_SEC = 15 * 60;
 const PIN_HASH = "2f3dea5d90e31119ea45fdb12146aef7e8ae9e3ed4ba379e80b902fc5dde3431";      // 대시보드 PIN
 const TEACHER_CODE_HASH = "df8de6261d8fc1195a5d09bd180f5d5d599445a856f8f72bef83ac98c39c3e5a"; // 교사 확인 코드
 
-const ROOM_NAMES = { 1: "국어실", 2: "영어실", 3: "과학실", 4: "기술실", 5: "가정실", 6: "역사실" };
+const ROOM_NAMES = { 1: "사건 진술 모순 분석실", 2: "무전 감청실", 3: "지하 기초 감식실", 4: "중앙 기계실", 5: "잔류 성분 분석실", 6: "100년사 아카이브실" };
+const ROOM_SUBJ = { 1: "국어", 2: "영어", 3: "과학", 4: "기술", 5: "가정", 6: "역사" };
+const RN = r => `${ROOM_NAMES[r]}(${ROOM_SUBJ[r]})`;   // 학생 이동 안내용: 방 이름 + 과목
 
 /* 2) 기본 설정값 (정답 원문 없음, 해시만). 교사 대시보드 [설정]에서 바꿀 수 있습니다. */
 const DEFAULT_CONFIG = {
   version: 4,
   introVideo: "intro.mp4",   // 웹앱과 같은 폴더의 영상 파일 또는 YouTube 링크
-  endingVideo: "ending.mp4",   // 엔딩(범인 자백) 영상
+  endingVideo: "ending.mp4",
+  // 방 안에서 학생이 여는 전용 웹앱 주소 (비워 두면 버튼이 안 보임 · 교사 대시보드 [설정]에서 입력)
+  app1: "", app2: "", app3: "", app4: "", app5: "https://jinbong-t.github.io/csi-gajeong/?ar=1", app6: "",   // 엔딩(범인 자백) 영상
   rooms: {
     1: { keypad: "num", wrongLock: 10, codes: [{ id: "main", label: "비밀번호", main: true, len: 8, hash: "ced3c0730637a131ff44cf5021a5474008add6585a75b6990586e26a5033be5d" }],
          missions: [{ name: "CH.1 · 올바른 접속어를 찾아라", h1: "", h2: "" }, { name: "CH.2 · 올바른 단어를 찾아라", h1: "", h2: "" }] },
@@ -48,7 +52,7 @@ const DEFAULT_CONFIG = {
            { name: "CH.1 · 블랙아웃", h1: "교실에 붙은 자료 중 ‘6구 비상 배전반’에 해당하는 안전 수칙만 골라 모으세요. 다른 배전반 자료는 함정이에요.", h2: "PWR부터 차례로 정하세요. ISO가 1이면 전체가 차단돼요. 앞 스위치 값이 다음 스위치를 결정합니다. (1=ON, 0=OFF)" },
            { name: "CH.2 · 손상된 접근 로그", h1: "각 패킷의 앞 3비트는 ‘순번’이에요. 이진수를 10진수로 바꿔 1번(001)부터 6번(110)까지 줄을 세우세요.", h2: "뒤쪽 8비트를 10진수로 바꾼 뒤 벽면의 아스키코드표에서 글자를 찾으세요. 6글자 영단어가 나와요." }] },
     5: { keypad: "num", codes: [{ id: "main", label: "최종 코드", main: true, len: 4, hash: "dba27064f1e5e0bf0c317668f70afd0acba333d089eaabd64b3a50ffeeeccd88" }],
-         note: "단계 1(얼룩)·단계 2(보존함)는 가정실 자체 웹앱에서 진행합니다. 이 앱에는 단계 3의 최종 코드만 입력하세요.",
+         note: "단계 1(얼룩)·단계 2(보존함)는 위의 [잔류 성분 분석 단말기 열기]에서 진행합니다. 이 앱에는 단계 3의 최종 코드만 입력하세요.",
          missions: [
            { name: "단계 3 · 침입자가 마신 음료", h1: "영양정보의 기준(100mL당, 1캔당, 1회 제공량당, 총 내용량당)을 먼저 보세요. 모두 1mL당으로 바꿔야 비교할 수 있어요.", h2: "당류 0g이면서 1mL당 카페인이 0.15mg보다 적은 표본은 2개예요. 두 카드 로고 글자에서 색이 살짝 다른 선만 이어 보세요." }] },
     6: { keypad: "num", codes: [
@@ -98,6 +102,7 @@ function mergeConfig(c) {
   Object.assign(out, c);
   if (!String(out.introVideo || "").trim()) out.introVideo = DEFAULT_CONFIG.introVideo;
   if (!String(out.endingVideo || "").trim()) out.endingVideo = DEFAULT_CONFIG.endingVideo;
+  for (let r = 1; r <= 6; r++) if (out["app" + r] == null) out["app" + r] = DEFAULT_CONFIG["app" + r];
   if (old) { out.rooms = JSON.parse(JSON.stringify(DEFAULT_CONFIG.rooms)); out.finalHash = DEFAULT_CONFIG.finalHash; out.rotation = JSON.parse(JSON.stringify(DEFAULT_CONFIG.rotation)); out.version = DEFAULT_CONFIG.version; }
   return out;
 }

@@ -24,6 +24,12 @@
   #app,#modal{position:relative;z-index:1}
   .serif,.caption{font-family:"Gowun Batang",serif}
   .caption{font-weight:700;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+  .subj-chip{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid rgba(217,164,65,.55);color:var(--gold2);font-size:14px;font-weight:700;letter-spacing:.08em;background:rgba(217,164,65,.08)}
+  .app-launch{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0 0 12px;border:1px solid rgba(217,164,65,.5);border-radius:12px;background:linear-gradient(90deg,rgba(217,164,65,.14),rgba(217,164,65,.04))}
+  .app-launch .btn{white-space:nowrap}
+  #appov{position:fixed;inset:0;z-index:300;background:#0b0907;display:flex;flex-direction:column}
+  #appov .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#17120d;border-bottom:1px solid rgba(217,164,65,.35)}
+  #appov iframe{flex:1;width:100%;border:0;background:#000}
   .room-no{font-family:"Gowun Batang",serif;font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:28px;text-shadow:0 0 24px rgba(217,164,65,.35)}
   .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
   .mono{font-family:"IBM Plex Mono",monospace}
@@ -294,19 +300,11 @@
     .dev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
     .dev>i{position:absolute}
     .dev .dev-r .dev-go{margin-top:10px!important}
-    .dev{align-items:stretch}
-    .dev>.dev-l,.dev>.dev-r{display:flex;flex-direction:column;min-width:0}
-    .dev>.dev-l>.dev-head+*{margin-top:auto}.dev>.dev-l>.cmsg{margin-bottom:auto}
-    .dev-pad .disp-wrap{zoom:1.3}
+    .dev-order{align-items:stretch}
+    .dev-order>.dev-r{display:flex;flex-direction:column;justify-content:center}
     .dev-dial .wheel{zoom:1.35}
-    .dev-dial .dev-l>.dev-head+*{margin-top:0}
-    .dev>.dev-r{justify-content:center}
-    .dev-order>.dev-r{justify-content:space-between}
-    .dev-order .ordkeys{flex:1;grid-auto-rows:1fr;align-content:stretch}
-    .dev-order .ok-it{height:auto!important;min-height:0}
     .dev.dev-switch{display:block}
     .dev-switch .cmsg{min-height:0;margin:6px 0 0}
-    .rv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}.rv-row:empty{display:none}.rv-row>.reveal.rv-after{margin:12px 0 0}
     .dev.dev-dial{display:block}
     .dev-dial .dev-r{display:flex;flex-direction:column;gap:8px;margin-top:10px}
     .dev-dial .dev-r .dial-hint{margin:0}.dev-dial .dev-r .dev-go{margin-top:0!important;min-height:56px}
@@ -671,7 +669,7 @@ function renderRooms() {
       <div class="panel scan p-6 sm:p-10 text-center"><div class="scanline"></div>
         <div class="tape mb-6"></div>
         <div class="room-no mb-1">ROOM 0${r}</div>
-        <div class="caption text-5xl mb-3">${ROOM_NAMES[r]}</div>
+        <div class="caption text-5xl mb-2">${ROOM_NAMES[r]}</div><div class="subj-chip mb-3">${ROOM_SUBJ[r]}${r === 6 ? " · 역사 사료관" : ""}</div>
         <p class="mute mb-8">모둠원이 모두 자리에 앉으면 시작하세요. 시작하면 15분 타이머가 돌아갑니다.</p>
         <button class="btn btn-gold text-2xl px-12 py-5" data-act="start">미션 시작</button>
         <div class="mt-6"><button class="btn btn-line" data-act="suspects">용의자 DB 보기</button></div>
@@ -699,9 +697,9 @@ function renderRooms() {
       <div class="panel p-6 sm:p-10 text-center">
         <div class="mute mb-2">증거를 받았나요? 수사 수첩에 기록하고 이동하세요 (5분)</div>
         <div class="room-no mb-1">NEXT · ROOM 0${nx}</div>
-        <div class="caption text-5xl mb-8">${ROOM_NAMES[nx]}</div>
+        <div class="caption text-5xl mb-2">${ROOM_NAMES[nx]}</div><div class="subj-chip mb-6">${ROOM_SUBJ[nx]} 교실로 이동</div>
         <p class="mute mb-6">조용히, 뛰지 말고 이동하세요.</p>
-        <button class="btn btn-gold text-xl px-10" data-act="arrive">${ROOM_NAMES[nx]}에 도착했어요</button>
+        <button class="btn btn-gold text-xl px-10" data-act="arrive">${RN(nx)}에 도착했어요</button>
       </div>${disclaimer}</div>`;
   } else {
     $app.innerHTML = `<div class="fade">${header(roundTag)}
@@ -879,6 +877,23 @@ function device(key, kp, act) {
     <button class="btn ${act.red ? "btn-red" : "btn-gold"} dev-go w-full text-xl mt-3" data-act="${act.submit}" ${act.code ? `data-code="${act.code}"` : ""} ${act.disabled ? "disabled" : ""}>${submitLbl}</button></div>
   </div>`;
 }
+/* ---------- 방 전용 웹앱 (국어·가정 등) : 공통 앱 안에서 전체 화면으로 열기 ---------- */
+function appUrl(r) { return String((S.config && S.config["app" + r]) || "").trim(); }
+function openRoomApp(r) {
+  const url = appUrl(r); if (!url) return; closeRoomApp();
+  const ov = document.createElement("div"); ov.id = "appov";
+  ov.innerHTML = `<div class="bar"><button class="btn btn-gold" id="appBack" style="padding:8px 14px">← 공통 수사 앱으로</button>
+    <div class="flex-1 font-bold truncate">${ROOM_NAMES[r]} · 전용 단말기</div><div class="mono font-bold" style="color:var(--gold2);font-size:20px">남은 시간 <span id="appTimer">--:--</span></div>
+    <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener" style="padding:8px 12px">화면이 안 뜨면 새 창으로 열기</a></div>
+    <iframe src="${esc(url)}" allow="camera; microphone; autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>`;
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  ov.querySelector("#appBack").onclick = closeRoomApp;
+  const tickApp = () => { const st = roomState(r).status; if (curRoom() !== r || (st && st !== "running")) return closeRoomApp();   // 시간이 끝나거나 방이 바뀌면 자동으로 닫기
+    const t = document.getElementById("appTimer"); if (t) t.textContent = fmt(remaining(r)); };
+  tickApp(); S.appTick = setInterval(tickApp, 1000);
+}
+function closeRoomApp() { const o = document.getElementById("appov"); if (o) o.remove(); document.body.style.overflow = ""; if (S.appTick) { clearInterval(S.appTick); S.appTick = null; } }
+window.addEventListener("message", e => { if (e.data && e.data.ug === "close") closeRoomApp(); });   // 전용 앱의 '공통 앱으로 이동' 버튼
 function renderRoomPlay(r, rs) {
   const rc = S.config.rooms[r] || { codes: [], missions: [], keypad: "num" };
   const sc = computeScore(S.team, S.events, S.config).rooms[r];
@@ -888,16 +903,17 @@ function renderRoomPlay(r, rs) {
   const val = S.input[r + ":" + active.id] || "";
   const alpha = active.alpha != null ? !!active.alpha : rc.keypad === "alpha";
   const reveals = codes.filter(c => !c.main && subsDone[c.id] && c.reveal);
-  const noHints = !(rc.missions || []).some(m => m.h1 || m.h2);
+  const noHints = r === 1 || !(rc.missions || []).some(m => m.h1 || m.h2);   // 국어(사건 진술 모순 분석실)는 힌트 없음
   const opened = (m, l) => S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
   $app.innerHTML = `<div class="fade">${header(`<span class="mute">ROUND ${S.team.roundIdx + 1}/6</span>`)}
   <div class="grid md:grid-cols-5 gap-4 room-grid">
     <div class="md:col-span-3 panel p-5">
       <div class="flex items-end justify-between mb-4">
-        <div><div class="room-no" style="font-size:18px">ROOM 0${r}</div><div class="caption text-3xl">${ROOM_NAMES[r]}</div></div>
+        <div><div class="room-no" style="font-size:18px">ROOM 0${r}</div><div class="caption text-3xl">${ROOM_NAMES[r]} <span class="subj-chip" style="vertical-align:middle">${ROOM_SUBJ[r]}</span></div></div>
         <div class="text-right"><div class="eyebrow" style="letter-spacing:.2em">TIME LEFT</div><div id="timer" class="mono text-4xl font-bold tabular-nums" style="color:var(--gold2)">${fmt(remaining(r))}</div></div>
       </div>
       ${codes.length > 1 ? `<div class="flex gap-2 mb-3">${codes.map(c => `<div class="text-xs px-3 py-1 rounded-full ${c === active ? "btn-gold" : ""}" style="${c === active ? "" : "border:1px solid var(--line)"}">${esc(c.label)}${!c.main && subsDone[c.id] ? " ✓" : ""}</div>`).join("")}</div>` : ""}
+      ${appUrl(r) ? `<div class="app-launch"><div class="flex-1"><div class="font-bold">${ROOM_NAMES[r]} 전용 단말기</div><div class="text-sm mute">이 방의 앞 단계는 전용 단말기에서 진행해요. 끝나면 [← 공통 수사 앱으로]를 눌러 돌아오세요.</div></div><button class="btn btn-gold text-lg px-5" data-act="openApp" data-room="${r}">▶ 단말기 열기</button></div>` : ""}
       ${device(active.ui || (!active.main && ROOM_UI[r + "sub"] ? r + "sub" : r), { label: active.label + " 입력", len: active.len, value: val.toUpperCase(), alpha, items: active.items, ph: "코드를 입력하세요" }, { key: "key", back: "back", clear: "clear", submit: "submit", code: active.id, label: "제출", disabled: S.busy, field: r + ":" + active.id })}
       <div class="rv-row">${rc.note ? `<div class="reveal rv-after"><div class="reveal-h">▣ 수사 안내</div><div class="reveal-b">${esc(rc.note)}</div></div>` : ""}
       ${reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 수신된 단서 · ${esc(c.label)}</div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
@@ -1025,7 +1041,7 @@ function renderFinal() {
     const showPlain = S.eyeUntil > Date.now();
     $app.innerHTML = `<div class="fade">${header()}
     <div class="grid md:grid-cols-2 gap-4">
-      <div class="panel p-6" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="panel p-6">
         <div class="tape mb-5"></div>
         <div class="eyebrow mb-1">Final Mission</div>
         <h2 class="caption text-3xl mb-4">체포 영장 작성</h2>
@@ -1048,7 +1064,7 @@ function renderFinal() {
   const v = S.input.final || "";
   const left = 2 - (t.finalTries || 0);
   $app.innerHTML = `<div class="fade">${header()}
-  <div class="panel p-6 sm:p-8 max-w-3xl mx-auto">
+  <div class="panel p-6 sm:p-8 max-w-xl mx-auto">
     <div class="eyebrow mb-1">Final Code</div>
     <h2 class="caption text-3xl mb-2">범인의 사물함 번호</h2>
     <p class="mb-4">남은 기회 <b class="gold text-2xl">${left}</b>번</p>
@@ -1205,7 +1221,7 @@ function renderResult() {
     <p class="mute">모든 모둠의 수사가 끝나면, 선생님과 함께 <b class="gold">최종 범인 영상</b>을 봅니다.</p></div>
   </div>
   <div class="panel p-5"><div class="grid grid-cols-3 sm:grid-cols-7 gap-2 text-center text-sm">
-    ${S.team.route.map((r, i) => `<div class="rounded-lg p-2 pop" style="background:#241b13;animation-delay:${1.2 + i * .12}s"><div class="mute">${ROOM_NAMES[r]}</div><div class="font-bold">${sc.rooms[r].score ?? "-"}</div></div>`).join("")}
+    ${S.team.route.map((r, i) => `<div class="rounded-lg p-2 pop" style="background:#241b13;animation-delay:${1.2 + i * .12}s"><div class="mute">${ROOM_SUBJ[r]}</div><div class="font-bold">${sc.rooms[r].score ?? "-"}</div></div>`).join("")}
     <div class="rounded-lg p-2 pop" style="background:#241b13;animation-delay:1.95s"><div class="mute">최종</div><div class="font-bold">${sc.finalScore}${sc.fail ? " (-150)" : ""}</div></div></div></div>
   ${disclaimer}</div>`;
   const el = document.getElementById("cnt"), target = sc.total, t0 = performance.now(), dur = 1600;
@@ -1294,7 +1310,8 @@ document.addEventListener("click", async e => {
     return DB.update("teams/" + S.teamId, { [`rooms.${rr}.delivered`]: true }); }
   if (a === "demoDeliver") { const rr = curRoom(); await DB.update(`requests/${S.teamId}_${rr}`, { status: "done" }).catch(() => {}); return DB.update("teams/" + S.teamId, { [`rooms.${rr}.delivered`]: true }); }
   if (a === "submit") return submitCode(b.dataset.code);
-  if (a === "hint") return openHint(+b.dataset.m, +b.dataset.l);
+  if (a === "openApp") return openRoomApp(+b.dataset.room);
+  if (a === "hint") { if (curRoom() === 1) return; return openHint(+b.dataset.m, +b.dataset.l); }
   if (a === "hintYes") return confirmHint(+b.dataset.m, +b.dataset.l);
   // 교사 확인 코드
   if (a === "ukey") { if ((S.input.unlock || "").length < 8) S.input.unlock = (S.input.unlock || "") + v; return setDisp(S.input.unlock, "확인 코드"); }

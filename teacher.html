@@ -52,8 +52,8 @@ const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 6
 const finalState = t => t.finalResult === "success" ? ["성공", "var(--green)"] : t.finalResult === "fail" ? ["검거 실패", "var(--red)"] : t.finalUnlocked ? [`입력 가능 · 남은 ${2 - (t.finalTries || 0)}회`, "var(--gold)"] : t.stage === "warrant" ? ["교사 확인 대기", "var(--mute)"] : ["-", "var(--mute)"];
 const roomStatusText = t => { const r = t.route[t.roundIdx], rs = (t.rooms || {})[r] || {};
   if (t.stage === "video") return "영상 시청"; if (t.stage === "popup") return "안내 팝업"; if (t.stage === "warrant") return "체포 영장";
-  if (!rs.status) return `${ROOM_NAMES[r]} · 시작 전`; if (rs.status === "running") return `${ROOM_NAMES[r]} · 진행 중`;
-  if (!rs.delivered) return `${ROOM_NAMES[r]} · 봉투 대기`; return `${ROOM_NAMES[r]} → 이동 중`; };
+  if (!rs.status) return `${ROOM_SUBJ[r]} · 시작 전`; if (rs.status === "running") return `${ROOM_SUBJ[r]} · 진행 중`;
+  if (!rs.delivered) return `${ROOM_SUBJ[r]} · 봉투 대기`; return `${ROOM_SUBJ[r]} → 이동 중`; };
 
 function render() {
   clearInterval(T.tick);
@@ -68,7 +68,7 @@ function render() {
       ${DB.live ? `<span class="pill" style="background:#20351f;color:#9fd3a5">Firebase 연결</span>` : `<span class="pill" style="background:#3a2c1f;color:var(--gold)">체험 모드</span>`}
       <select data-f="day">${[...new Set([todayKey(), ...T.teams.map(t => t.day)])].filter(Boolean).sort().map(d => `<option value="${d}" ${T.day === d ? "selected" : ""}>${d.slice(0, 2)}/${d.slice(2)}</option>`).join("")}<option value="" ${!T.day ? "selected" : ""}>전체 날짜</option></select>
       <select data-f="cls"><option value="0">전체 반</option>${[1, 2, 3, 4].map(c => `<option value="${c}" ${T.cls === c ? "selected" : ""}>${c}반</option>`).join("")}</select>
-      <select data-f="room"><option value="0">전체 방</option>${[1, 2, 3, 4, 5, 6].map(r => `<option value="${r}" ${T.room === r ? "selected" : ""}>${ROOM_NAMES[r]}</option>`).join("")}</select>
+      <select data-f="room"><option value="0">전체 방</option>${[1, 2, 3, 4, 5, 6].map(r => `<option value="${r}" ${T.room === r ? "selected" : ""}>${ROOM_SUBJ[r]} · ${ROOM_NAMES[r]}</option>`).join("")}</select>
     </div>
   </div>
   <div class="flex gap-1 mb-4 border-b" style="border-color:var(--line)">
@@ -78,7 +78,7 @@ function render() {
     <div class="panel p-4 mb-4">
       <div class="flex items-center justify-between mb-2"><div class="font-bold">증거 봉투 요청 <span class="gold">${openReqs.length}</span></div><span class="text-xs mute">정답(또는 시간 초과) 모둠이 생기면 여기에 뜹니다</span></div>
       <div class="flex flex-wrap gap-2">${openReqs.length ? openReqs.map(q => `<div class="req rounded-xl px-4 py-3 flex items-center gap-3" style="background:#2a2017;border:1px solid var(--gold)">
-        <div><div class="font-bold">${ROOM_NAMES[q.room]} · ${q.cls}반 ${q.group}모둠</div><div class="text-xs mute">${esc(q.leader)} · ${q.solved ? "정답" : "미해결"}${q.last ? " · <b class='gold'>+극비 파일</b>" : ""}</div></div>
+        <div><div class="font-bold">${RN(q.room)} · ${q.cls}반 ${q.group}모둠</div><div class="text-xs mute">${esc(q.leader)} · ${q.solved ? "정답" : "미해결"}${q.last ? " · <b class='gold'>+극비 파일</b>" : ""}</div></div>
         <button class="btn btn-gold" data-act="deliver" data-id="${q.id}">전달 완료</button></div>`).join("") : `<div class="mute text-sm">대기 중인 요청이 없습니다.</div>`}</div>
     </div>
     ${classDone()}
@@ -115,7 +115,7 @@ function classDone() {
 /* ---------- 결과 ---------- */
 function renderResult() {
   const rows = teamsView().map(t => ({ t, sc: computeScore(t, evOf(t.id), T.config) }));
-  return `<div class="panel overflow-x-auto mb-4"><table><thead><tr><th>반·모둠</th><th>팀장</th>${[1, 2, 3, 4, 5, 6].map(r => `<th>${ROOM_NAMES[r]}</th>`).join("")}<th>최종</th><th>조정</th><th>총점</th><th>등급</th></tr></thead>
+  return `<div class="panel overflow-x-auto mb-4"><table><thead><tr><th>반·모둠</th><th>팀장</th>${[1, 2, 3, 4, 5, 6].map(r => `<th title="${ROOM_NAMES[r]}">${ROOM_SUBJ[r]}</th>`).join("")}<th>최종</th><th>조정</th><th>총점</th><th>등급</th></tr></thead>
   <tbody>${rows.map(({ t, sc }) => `<tr><td>${t.cls}반 ${t.group}모둠</td><td>${esc(t.leader)}</td>${[1, 2, 3, 4, 5, 6].map(r => `<td>${sc.rooms[r].score ?? "-"}${sc.rooms[r].status === "timeout" ? "<span class='text-xs mute'> 미해결</span>" : ""}</td>`).join("")}
   <td>${t.finalResult ? sc.finalScore + (sc.fail ? " (-150)" : "") : "-"}</td><td>${Number(t.scoreAdjust || 0) || ""}</td><td class="font-bold gold">${sc.total}</td><td>${sc.grade || "-"}</td></tr>`).join("") || `<tr><td colspan="12" class="mute text-center py-8">기록이 없습니다.</td></tr>`}</tbody></table></div>
   <button class="btn btn-gold" data-act="csv">CSV 내보내기</button> <button class="btn btn-line" data-act="csvCopy">결과 복사</button> <span id="csvMsg" class="text-sm mute"></span>
@@ -128,7 +128,7 @@ function renderResult() {
     <div id="wipeMsg" class="text-sm mt-2 mute">${T.wipeMsg || ""}</div></div>`;
 }
 function exportCsv(copyOnly) {
-  const head = ["날짜", "반", "모둠", "팀장", "팀원", ...[1, 2, 3, 4, 5, 6].map(r => ROOM_NAMES[r]), "최종", "검거실패", "조정", "총점", "등급", "힌트수", "오답수"];
+  const head = ["날짜", "반", "모둠", "팀장", "팀원", ...[1, 2, 3, 4, 5, 6].map(r => ROOM_SUBJ[r]), "최종", "검거실패", "조정", "총점", "등급", "힌트수", "오답수"];
   const lines = [head].concat(teamsView().map(t => { const sc = computeScore(t, evOf(t.id), T.config);
     return [t.day, t.cls, t.group, t.leader, t.members, ...[1, 2, 3, 4, 5, 6].map(r => sc.rooms[r].score ?? ""), t.finalResult ? sc.finalScore : "", sc.fail ? "Y" : "", t.scoreAdjust || 0, sc.total, sc.grade, sc.hints, sc.wrongs]; }));
   const csv = "﻿" + lines.map(l => l.map(x => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -244,8 +244,10 @@ function renderSettings() {
     <label>엔딩 영상 <span class="mute">(파일 이름 또는 YouTube 링크)</span><input class="w-full mt-1" data-cfg="endingVideo" value="${esc(c.endingVideo)}" placeholder="https://youtu.be/..."></label>
     <label>최종 코드(사물함) 새 정답<input class="w-full mt-1" data-cfg="finalNew" placeholder="${c.finalHash ? "설정됨 · 바꿀 때만 입력" : "미설정"}"></label>
   </div>
+  <div class="panel p-4 text-sm"><div class="font-bold mb-1">방 전용 웹앱 주소 <span class="mute font-normal">· 주소를 넣으면 그 방 학생 화면에 [▶ 단말기 열기] 버튼이 생기고, 공통 앱 안에서 전체 화면으로 열려요. 비워 두면 버튼이 없어요.</span></div>
+    <div class="grid md:grid-cols-2 gap-3 mt-2">${[1, 2, 3, 4, 5, 6].map(r => `<label>${ROOM_SUBJ[r]} · ${ROOM_NAMES[r]}<input class="w-full mt-1" data-cfg="app${r}" value="${esc(c["app" + r] || "")}" placeholder="https://... (없으면 비워 두기)"></label>`).join("")}</div></div>
   ${[1, 2, 3, 4, 5, 6].map(r => { const rc = c.rooms[r]; return `<div class="panel p-4 text-sm">
-    <div class="flex items-center justify-between mb-3"><div class="font-bold text-base">ROOM 0${r} · ${ROOM_NAMES[r]}</div>
+    <div class="flex items-center justify-between mb-3"><div class="font-bold text-base">ROOM 0${r} · ${ROOM_SUBJ[r]} · ${ROOM_NAMES[r]}</div>
       <label class="flex items-center gap-2">키패드 <select data-room="${r}" data-k="keypad"><option value="num" ${rc.keypad === "num" ? "selected" : ""}>숫자</option><option value="alpha" ${rc.keypad === "alpha" ? "selected" : ""}>영문</option></select></label></div>
     <div class="mute mb-1">코드 (위에서부터 순서대로 입력, '점수' 체크는 방마다 1개)</div>
     ${rc.codes.map((cd, i) => `<div class="flex flex-wrap gap-2 items-center mb-2">
