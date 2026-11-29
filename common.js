@@ -33,7 +33,7 @@ const DEFAULT_CONFIG = {
     1: { keypad: "num", wrongLock: 10, codes: [{ id: "main", label: "비밀번호", main: true, len: 8, hash: "ced3c0730637a131ff44cf5021a5474008add6585a75b6990586e26a5033be5d" }],
          missions: [{ name: "CH.1 · 올바른 접속어를 찾아라", h1: "", h2: "" }, { name: "CH.2 · 올바른 단어를 찾아라", h1: "", h2: "" }] },
     2: { keypad: "alpha", codes: [
-           { id: "exit", label: "출구 코드", main: false, len: 4, alpha: true, hash: "61bc54ecda84e085010249d1fc3b9513b8fdcacfa13c8354a62a91e2afc59b41", okMsg: "출구 코드 해독 완료! 선생님께 다음 미션 상자를 받으세요.", reveal: "MISSION 02-2 · 지워진 유훈을 복원하라\n(유훈: 초대 교장이 세상을 떠나며 남긴 마지막 당부)\n3자리 보안 해제 번호는 앱이 아니라 <책 상자 번호키>에 직접 입력합니다.\n상자를 연 뒤, 두 미션의 답을 이어 붙여 최종 코드를 이 단말기에 입력하세요." },
+           { id: "exit", label: "출구 코드", main: false, len: 4, alpha: true, hash: "61bc54ecda84e085010249d1fc3b9513b8fdcacfa13c8354a62a91e2afc59b41", popup: { title: "다음 단계는 앱이 아니라 <책 상자>!", body: "MISSION 02-2 · 지워진 유훈을 복원하라\n3자리 번호는 이 태블릿이 아니라\n책상 위 <책 상자 번호키>에 직접 돌려서 여세요.\n상자를 열면 두 미션의 답을 이어 붙인 최종 코드를 이 단말기에 입력합니다." }, okMsg: "출구 코드 해독 완료! 선생님께 다음 미션 상자를 받으세요.", reveal: "MISSION 02-2 · 지워진 유훈을 복원하라\n(유훈: 초대 교장이 세상을 떠나며 남긴 마지막 당부)\n3자리 보안 해제 번호는 앱이 아니라 <책 상자 번호키>에 직접 입력합니다.\n상자를 연 뒤, 두 미션의 답을 이어 붙여 최종 코드를 이 단말기에 입력하세요." },
            { id: "main", label: "최종 코드", main: true, len: 7, alpha: true, hash: "d7ed44fd75ddcaaae71327aad0ecf85acc553d20888ade1dee1743f94f08c480" }],
          missions: [
            { name: "단계 1 · 출구 코드를 밝혀라", h1: "범인이 음성 메모에서 또박또박 발음한 4개의 영단어를 먼저 받아적어 보세요. 포네틱 알파벳은 각 단어 전체가 아니라 ‘맨 앞 글자’에 진짜 암호가 숨겨져 있습니다.", h2: "받아적은 네 단어의 첫 알파벳만 순서대로 떼어내어 합쳐보세요. 첫 번째 단어는 LIMA.. 총 4글자의 알파벳 코드가 완성됩니다." },

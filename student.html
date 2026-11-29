@@ -29,6 +29,8 @@
   .app-launch .btn{white-space:nowrap}
   #appov{position:fixed;inset:0;z-index:300;background:#0b0907;display:flex;flex-direction:column}
   #appov .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#17120d;border-bottom:1px solid rgba(217,164,65,.35)}
+  #appov .app-back{padding:10px 18px;font-size:17px;animation:backPulse 1.6s ease-in-out infinite}
+  @keyframes backPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}50%{box-shadow:0 0 0 8px rgba(255,209,102,0)}}
   #appov iframe{flex:1;width:100%;border:0;background:#000}
   .room-no{font-family:"Gowun Batang",serif;font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:28px;text-shadow:0 0 24px rgba(217,164,65,.35)}
   .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
@@ -211,11 +213,38 @@
   .dev-pad{color:#e8ecf0}
   .seg{display:flex;justify-content:center;gap:6px;align-items:center;min-height:64px;padding:8px;border-radius:8px;background:#070907;border:2px solid #121416;box-shadow:inset 0 3px 10px #000;font-family:"VT323","IBM Plex Mono",monospace;font-size:46px;line-height:1}
   .sd{width:38px;text-align:center;color:rgba(255,80,60,.18)} .sd.on{color:var(--seg,#ff5a46);text-shadow:0 0 12px var(--seg,#ff5a46)} .sd.ok,.seg.ok{color:#7ee08f!important;text-shadow:0 0 12px #7ee08f}
+  .seg{max-width:100%;overflow:hidden}.sd .mdot{display:inline-block;width:22px;height:22px;border-radius:50%;background:currentColor;vertical-align:middle}
   .seg-ph{font-family:"Noto Sans KR",sans-serif;font-size:15px;color:#5d6268}
   .pkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center;margin-top:6px;position:relative;z-index:1}
   .pk{width:min(76px,100%);aspect-ratio:1;border-radius:50%;border:none;font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:700;transition:transform .05s}
   .pk:active{transform:translateY(3px)}
   .pk.fn{font-family:"Noto Sans KR",sans-serif;font-size:14px}
+  /* 사물함 전자 도어록(최종) */
+  .skin-locker{background:linear-gradient(90deg,#59616a,#8b949d 18%,#a5aeb6 50%,#838c95 82%,#525960);border:2px solid #3a4046;border-radius:8px;box-shadow:inset 0 0 0 4px rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.35),0 16px 34px rgba(0,0,0,.65);color:#1d2227;padding:18px 22px 20px 30px;overflow:hidden}
+  .skin-locker::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+  .skin-locker .led{background:#29d16b;box-shadow:0 0 9px #29d16b}
+  .skin-locker .dev-name{color:#1d2227}.skin-locker .dev-code{color:#2c3238;opacity:.8}.skin-locker .dev-label{color:#2c3238;opacity:.9;font-weight:700}
+  .lk-hinge{position:absolute;left:6px;width:10px;height:44px;border-radius:3px;background:linear-gradient(90deg,#3b4147,#9aa3ab,#3b4147);z-index:1}.lk-hinge.h1{top:28px}.lk-hinge.h2{bottom:28px}
+  .lk-handle{position:absolute;right:10px;top:50%;width:12px;height:90px;margin-top:-45px;border-radius:6px;background:linear-gradient(90deg,#2a2f34,#c9d0d6 45%,#4a5056);box-shadow:0 3px 6px rgba(0,0,0,.5);z-index:1}
+  .lk-louver{display:grid;gap:5px;margin:4px 0 12px;width:70%}.lk-louver i{display:block;height:7px;border-radius:4px;background:linear-gradient(180deg,#1b1f23,#4a5157);box-shadow:0 1px 0 rgba(255,255,255,.4)}
+  .lk-plate{display:inline-block;margin-bottom:12px;padding:5px 12px;border-radius:4px;background:linear-gradient(180deg,#e9d9a6,#b99a52);border:1px solid #7a6330;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;color:#3b2d0d;box-shadow:0 2px 3px rgba(0,0,0,.35)}.lk-plate b{font-size:15px;margin-left:4px}
+  .dl-lcd{display:flex;justify-content:center;gap:10px;padding:12px 10px;border-radius:10px;background:linear-gradient(180deg,#05121c,#0b2232);border:3px solid #15191d;box-shadow:inset 0 2px 10px #000,0 1px 0 rgba(255,255,255,.4)}
+  .dl-d{width:40px;height:52px;border-radius:6px;border:1px solid rgba(110,200,255,.25);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:34px;font-weight:700;color:#7fd3ff;text-shadow:0 0 12px #3fb6ff}
+  .dl-d.on{background:rgba(63,182,255,.12);border-color:rgba(127,211,255,.7)}.dl-d.ok,.dl-lcd.ok .dl-d{color:#7ee08f;border-color:#7ee08f;text-shadow:0 0 12px #7ee08f}
+  .skin-locker .cmsg{color:#1d2227;font-weight:700}
+  .dl-panel{position:relative;z-index:1;margin:0 auto;max-width:300px;border-radius:22px;padding:16px 16px 12px;background:linear-gradient(160deg,#2a2d31,#0b0c0e 55%,#1a1c1f);border:2px solid #050506;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px rgba(0,0,0,.6)}
+  .dl-panel::after{content:"";position:absolute;left:10px;right:40%;top:6px;height:40%;border-radius:18px 18px 60px 18px;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent);pointer-events:none}
+  .dl-brand{text-align:center;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.32em;color:#6c7480;margin-bottom:10px}
+  .dl-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .dl-k{height:52px;border:none;border-radius:12px;background:rgba(255,255,255,.035);color:#bfe8ff;font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;text-shadow:0 0 10px #3fb6ff,0 0 2px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:background .08s}
+  .dl-k small{font-family:"Noto Sans KR",sans-serif;font-size:10px;color:#7fa9c4;text-shadow:none;margin-top:2px}
+  .dl-k:active{background:rgba(63,182,255,.35);color:#fff;text-shadow:0 0 16px #8fdcff,0 0 4px #fff}
+  .dl-sensor{width:46px;height:6px;margin:10px auto 0;border-radius:3px;background:#1d2a33;box-shadow:inset 0 0 4px #000}
+  .dev-door .dev-go{max-width:300px;margin-left:auto;margin-right:auto;display:block}
+  .dev-door.opened .dl-sensor{background:#2be07a;box-shadow:0 0 12px #2be07a}.dev-door.opened .dl-lcd .dl-d{color:#7ee08f;border-color:#7ee08f;text-shadow:0 0 12px #7ee08f}
+  .dev-door.opened{animation:lkopen 1.4s ease-in-out forwards;transform-origin:left center}
+  @keyframes lkopen{0%,45%{transform:perspective(1200px) rotateY(0)}100%{transform:perspective(1200px) rotateY(-18deg)}}
+  .dev-door.denied .dl-sensor{background:#ff4a3a;box-shadow:0 0 12px #ff4a3a}.dev-door.denied .dl-lcd{animation:shake .4s}
   /* 금고(교사) */
   .skin-vault{background:linear-gradient(145deg,#4a4d52,#2b2d31 45%,#1d1e21);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 30px rgba(0,0,0,.6)}
   .skin-vault::before{content:"";position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -302,10 +331,17 @@
   .ebp-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;position:relative;z-index:1}
   .brk2 .sw{zoom:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,#e8eaec,#c4c8cc);border:2px solid #2f3337;border-radius:5px;padding:4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#222}
   .rk-on,.rk-off{font-family:"IBM Plex Mono",monospace;font-weight:800;font-size:12px;letter-spacing:.04em}
-  .rk-well{width:62%;aspect-ratio:.62;background:#15171a;border-radius:3px;padding:3px;perspective:160px;box-shadow:inset 0 2px 4px #000}
-  .rk{display:block;width:100%;height:100%;border-radius:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%);transform-origin:50% 50%;transform:rotateX(-24deg);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000);transition:transform .09s,box-shadow .09s}
-  .brk2 .sw.on .rk{transform:rotateX(24deg);box-shadow:0 -6px 0 color-mix(in srgb,var(--c) 55%,#000);background:linear-gradient(0deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
-  .brk2 .sw.on .rk-on{color:#0e7a36}.brk2 .sw:not(.on) .rk-off{color:#9b1d14}
+  .rk-well{width:62%;aspect-ratio:.6;overflow:visible;background:#15171a;border-radius:3px;padding:3px;perspective:160px;box-shadow:inset 0 2px 4px #000}
+  .rk{display:flex;flex-direction:column;width:100%;height:100%;gap:0}
+  .rk-a,.rk-b{flex:1;display:block;transition:all .1s ease-out;position:relative}
+  /* 튀어나온 쪽: 밝고 두꺼운 옆면 그림자 / 눌린 쪽: 어둡고 안으로 들어감 */
+  .rk-a{border-radius:3px 3px 0 0}.rk-b{border-radius:0 0 3px 3px}
+  .brk2 .sw:not(.on) .rk-a,.brk2 .sw.on .rk-b{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#000),color-mix(in srgb,var(--c) 70%,#000));box-shadow:inset 0 3px 5px rgba(0,0,0,.7);transform:scale(.9)}
+  .brk2 .sw:not(.on) .rk-b{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 60%);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 50%,#000),0 9px 8px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.6);transform:translateY(-2px)}
+  .brk2 .sw.on .rk-a{background:linear-gradient(0deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 60%);box-shadow:0 -7px 0 color-mix(in srgb,var(--c) 50%,#000),0 -9px 8px rgba(0,0,0,.6),inset 0 -2px 0 rgba(255,255,255,.6);transform:translateY(2px)}
+  .rk-well{display:flex}
+  .rk-on,.rk-off{padding:1px 8px;border-radius:4px}
+  .brk2 .sw.on .rk-on{background:#1fbf5b;color:#fff;box-shadow:0 0 10px #39ff7f}.brk2 .sw:not(.on) .rk-off{background:#b3261e;color:#fff}
   .ebp-pcb{display:block;width:100%;height:78px;margin-top:-4px}
   .dev-switch .dev-label{display:none}.brk2{margin-top:14px}
   .brk2 .sw.on .rk-well{box-shadow:inset 0 2px 4px #000,0 0 12px 2px color-mix(in srgb,var(--c) 70%,transparent)}
@@ -322,6 +358,19 @@
   .ord-yr b{display:inline-block;min-width:16px;text-align:center;border-bottom:1.5px solid rgba(90,50,15,.45)}
   .ord-yr em{font-style:normal;font-size:14px;opacity:.7;margin-left:3px}
   .ord.cur .ord-yr b{border-bottom-color:#b3261e}
+  .env-screen{display:grid;grid-template-columns:1fr 1.1fr;gap:34px;align-items:center;min-height:min(60vh,540px);padding:40px 48px}
+  .env-l{text-align:center;border-right:1px dashed rgba(217,164,65,.35);padding-right:30px}
+  .env-stamp{display:inline-block;margin:22px 0 18px;padding:14px 26px;border:4px double currentColor;border-radius:10px;font-family:"Gowun Batang",serif;font-weight:900;font-size:46px;line-height:1.15;transform:rotate(-4deg)}
+  .env-screen.ok .env-stamp{color:var(--gold2)}.env-screen.bad .env-stamp{color:#f0a097}
+  .env-room{font-size:22px;font-weight:700;margin-bottom:12px}
+  .env-score{display:inline-block;padding:10px 22px;border-radius:12px;background:#2a2017;font-size:18px}.env-score b{color:var(--gold2);font-size:30px;margin:0 4px}
+  .env-r{text-align:center}.env-ico{width:120px;margin:0 auto 14px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+  .env-ask{font-size:26px;font-weight:700;line-height:1.45;margin-bottom:12px}.env-note{font-size:15px;margin-bottom:22px}
+  .env-btn{width:100%;font-size:22px;padding:18px 0}
+  @media (orientation:portrait){.env-screen{grid-template-columns:1fr;padding:30px}.env-l{border-right:0;border-bottom:1px dashed rgba(217,164,65,.35);padding:0 0 22px}}
+  .step-pop{max-width:560px;width:100%;padding:28px 30px;text-align:center;border:2px solid var(--gold)}
+  .sp-ico svg{width:110px;margin:0 auto 6px;display:block}.sp-title{font-family:"Gowun Batang",serif;font-size:28px;font-weight:900;color:var(--gold2);margin-bottom:10px}
+  .sp-body{font-size:18px;line-height:1.65;margin-bottom:20px}
   /* ===== 태블릿 한 화면 맞춤 ===== */
   html,body{overscroll-behavior:none}
   @media (orientation:landscape){
@@ -710,13 +759,19 @@ function renderRooms() {
   const ok = rs.status === "solved";
   if (!rs.delivered) {
     $app.innerHTML = `<div class="fade">${header(roundTag)}
-      <div class="panel p-6 sm:p-10 text-center">
-        <div class="mb-4"><span class="tag">EVIDENCE #0${r} · ${ok ? "SOLVED" : "UNSOLVED"}</span></div>
-        <div class="caption text-4xl mb-3" style="color:${ok ? "var(--gold2)" : "#f0b4ac"}">${ok ? "정답 확인!" : "시간 종료 · 미해결"}</div>
-        <p class="text-xl mb-2">${last ? "교사에게 <b class='gold'>증거 봉투와 극비 파일 봉투</b>를 요청하세요" : "교사에게 <b class='gold'>증거 봉투</b>를 요청하세요"}</p>
-        <p class="mute">봉투를 받으면 아래 버튼을 누르세요. (선생님이 대시보드에서 [전달 완료]를 눌러도 넘어갑니다)</p>
-        <button class="btn btn-gold mt-5 text-lg px-8" data-act="gotEnvelope">${last ? "봉투를 모두 받았어요" : "증거 봉투를 받았어요"}</button>
-        <div class="mt-6 inline-block px-5 py-3 rounded-xl" style="background:#2a2017">${ROOM_NAMES[r]} 점수 <b class="gold">${computeScore(S.team, S.events, S.config).rooms[r].score}점</b></div>
+      <div class="panel env-screen ${ok ? "ok" : "bad"}">
+        <div class="env-l">
+          <span class="tag">EVIDENCE #0${r} · ${ok ? "SOLVED" : "UNSOLVED"}</span>
+          <div class="env-stamp">${ok ? "정답 확인!" : "시간 종료<br>미해결"}</div>
+          <div class="env-room">${ROOM_NAMES[r]} <span class="subj-chip">${ROOM_SUBJ[r]}</span></div>
+          <div class="env-score">이 방 점수 <b>${computeScore(S.team, S.events, S.config).rooms[r].score}</b>점</div>
+        </div>
+        <div class="env-r">
+          <svg class="env-ico" viewBox="0 0 120 84"><rect x="4" y="10" width="112" height="70" rx="5" fill="#c9a36a" stroke="#6b4a22" stroke-width="3"/><path d="M4 14 L60 52 L116 14" fill="none" stroke="#6b4a22" stroke-width="3"/><circle cx="60" cy="52" r="11" fill="#9b1d14"/><text x="60" y="56" text-anchor="middle" font-size="10" font-weight="900" fill="#f6d9a8">#0${r}</text></svg>
+          <p class="env-ask">${last ? "선생님께 <b class='gold'>증거 봉투</b>와<br><b class='gold'>극비 파일 봉투</b>를 요청하세요" : "선생님께 <b class='gold'>증거 봉투</b>를 요청하세요"}</p>
+          <p class="mute env-note">봉투를 받으면 아래 버튼을 누르세요.<br>(선생님이 대시보드에서 [전달 완료]를 눌러도 넘어갑니다)</p>
+          <button class="btn btn-gold env-btn" data-act="gotEnvelope">${last ? "봉투를 모두 받았어요" : "증거 봉투를 받았어요"}</button>
+        </div>
       </div>${disclaimer}</div>`;
     return;
   }
@@ -757,11 +812,15 @@ const SFX = (() => {
     press(style, fn) {
       if (style === "type") { noise(.045, .2, fn ? 1400 : 2600, 0, 1.2); tone(fn ? 120 : 180, .035, "square", .045); if (!fn && S.kp && S.input[S.kpField] && S.kp.len && S.input[S.kpField].length === S.kp.len - 1) tone(2100, .5, "sine", .05, .12); }
       else if (style === "wood") { noise(.07, .25, fn ? 420 : 700, 0, 2.5); tone(fn ? 140 : 210, .06, "triangle", .07); }
+      else if (style === "door") { tone(fn ? 1760 : 2350, fn ? .09 : .11, "sine", .09); tone(fn ? 3520 : 4700, .05, "sine", .015); }
       else if (style === "dial") { noise(.03, .14, 1800, 0, 1.6); tone(320, .025, "square", .03); }
       else if (style === "term") { noise(.03, .1, 3400, 0, 1); tone(fn ? 700 : 2400 + Math.random() * 300, .015, "square", .02); }
       else { tone(fn ? 900 : 1320, .07, "sine", .06); }
     },
     back() { tone(520, .05, "square", .035); },
+    doorWait(ms) { const n = Math.max(3, Math.round(ms / 380)); for (let i = 0; i < n; i++) tone(2350, .07, "sine", .06, i * .38); },
+    doorOpen() { [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => tone(f, .16, "sine", .08, i * .1)); noise(.35, .12, 500, .65, 3); tone(90, .3, "square", .04, .65, 60); noise(.08, .35, 1100, 1.02, 2); tone(160, .1, "square", .08, 1.02); },
+    doorErr() { for (let i = 0; i < 6; i++) tone(2900, .06, "square", .05, i * .1); tone(220, .5, "sawtooth", .05, .65); },
     scramble(n = 14) { for (let i = 0; i < n; i++) tone(700 + Math.random() * 1500, .035, "square", .025, i * .055); },
     lock(t0 = 0) { noise(.06, .18, 900, t0, 2); tone(140, .08, "square", .06, t0); },
     unlock() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, "triangle", .07, i * .09)); this.lock(.42); noise(.5, .05, 600, .5); },
@@ -811,7 +870,7 @@ const ROOM_UI = {
   "6order": { style: "order", name: "100년사 연혁 복원대", code: "沿革 · 1926–2026" },
   "6years": { style: "years", name: "100년사 연혁 복원대", code: "沿革 · 1926–2026" },
   "4sub": { style: "switch", name: "6구 비상 배전반", code: "EMERGENCY BREAKER · 6CH" },
-  final: { style: "dial", skin: "steel", name: "사물함 자물쇠", code: "LOCKER LOCK" },
+  final: { style: "door", skin: "locker", name: "사물함 전자 도어록", code: "DIGITAL DOOR LOCK" },
   teacher: { style: "pad", skin: "vault", name: "교사 확인 단말", code: "AUTHORIZATION" } };
 function uiFor(key, alpha, len) {
   const u = Object.assign({}, ROOM_UI[key] || ROOM_UI[3]);
@@ -822,19 +881,23 @@ function uiFor(key, alpha, len) {
   return u;
 }
 function dispHTML(text, kp, mode) {            // mode: undefined | "spin" | "ok"
-  const t = String(text || ""), n = kp.len || 0, show = ch => esc(kp.mask ? "●" : ch);
+  const t = String(text || ""), n = kp.len || 0, show = ch => kp.mask ? '<i class="mdot"></i>' : esc(ch);
   const okc = mode === "ok" ? " ok" : "";
   if (kp.style === "dial") {
     const v = (t + "0".repeat(n)).slice(0, n);
     return `${kp.skin === "antique" ? `<div class="plate">京城 · 一九二六 · 秘密書庫</div>` : ""}<div class="wheels${okc}">${[...v].map((ch, i) => { const d = +ch || 0;
       return `<div class="wheel" data-i="${i}"><button data-act="dial" data-i="${i}" data-d="1">▲</button><div class="n side">${(d + 1) % 10}</div><div class="n cur">${d}</div><div class="n side">${(d + 9) % 10}</div><button data-act="dial" data-i="${i}" data-d="-1">▼</button></div>`; }).join("")}</div>`;
   }
+  if (kp.style === "door") {     // 사물함 전자 도어록 LCD
+    let h = ""; for (let i = 0; i < n; i++) h += `<span class="dl-d${t[i] ? " on" : ""}${okc}">${t[i] ? esc(t[i]) : ""}</span>`;
+    return `<div class="dl-lcd${okc}">${h}</div>`;
+  }
   if (kp.style === "switch") {   // 색깔 로커 스위치 6개 (왼쪽부터 빨강·파랑·노랑·초록·보라·주황) — 이름은 교실 단서로 찾음
     const C = ["#e53935", "#1e88e5", "#fdd835", "#43a047", "#8e24aa", "#fb8c00"], v = (t + "0".repeat(n)).slice(0, n);
     const wires = C.map((c, i) => { const x = 50 + i * 100; return `<path d="M${x} 0 C ${x - 30} 30, ${x + 40} 40, ${x + (i % 2 ? -18 : 22)} 70 S ${x + 10} 100, ${x} 118" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x} 0 C ${x - 30} 30, ${x + 40} 40, ${x + (i % 2 ? -18 : 22)} 70 S ${x + 10} 100, ${x} 118" stroke="#000" stroke-opacity=".25" stroke-width="1.2" fill="none" transform="translate(1.5 1.5)"/>`; }).join("");
     const chips = [70, 190, 300, 410, 520].map((x, i) => `<rect x="${x}" y="${58 + (i % 2) * 14}" width="${i === 2 ? 46 : 34}" height="${i === 2 ? 40 : 26}" rx="2" fill="#1d1f22"/>` + Array.from({ length: 5 }, (_, j) => `<rect x="${x + 3 + j * 6}" y="${54 + (i % 2) * 14}" width="2.2" height="4" fill="#b7bcc2"/>`).join("")).join("");
     return `<div class="brk2${okc}"><div class="ebp-tag">비상배전반</div><i class="ebp-sc s1"></i><i class="ebp-sc s2"></i>
-      <div class="ebp-main"><div class="ebp-row">${[...v].map((ch, i) => `<button class="sw ${ch === "1" ? "on" : ""}" data-act="sw" data-i="${i}" style="--c:${C[i]}" aria-label="스위치 ${i + 1}"><span class="rk-on">ON</span><span class="rk-well"><span class="rk"></span></span><span class="rk-off">OFF</span><i hidden>${ch}</i></button>`).join("")}</div>
+      <div class="ebp-main"><div class="ebp-row">${[...v].map((ch, i) => `<button class="sw ${ch === "1" ? "on" : ""}" data-act="sw" data-i="${i}" style="--c:${C[i]}" aria-label="스위치 ${i + 1}"><span class="rk-on">ON</span><span class="rk-well"><span class="rk"><span class="rk-a"></span><span class="rk-b"></span></span></span><span class="rk-off">OFF</span><i hidden>${ch}</i></button>`).join("")}</div>
       <svg class="ebp-pcb" viewBox="0 0 600 125" preserveAspectRatio="none"><rect x="4" y="44" width="592" height="78" rx="4" fill="#24402c" stroke="#13261a" stroke-width="3"/><g stroke="#3d6b47" stroke-width="1.4" fill="none"><path d="M20 70 H120 V100 H260 M300 112 H420 V80 H580 M40 110 H90 M470 60 H560"/></g>${chips}${wires}</svg></div>
       <div class="ebp-side"><svg viewBox="0 0 80 56" class="ebp-gauge"><rect x="2" y="2" width="76" height="52" rx="4" fill="#e9ecef" stroke="#2b2f33" stroke-width="3"/><path d="M14 44 A28 28 0 0 1 66 44" fill="none" stroke="#555" stroke-width="1.5"/>${Array.from({ length: 7 }, (_, j) => { const a = Math.PI + j * Math.PI / 6; return `<line x1="${40 + 24 * Math.cos(a)}" y1="${46 + 24 * Math.sin(a)}" x2="${40 + 28 * Math.cos(a)}" y2="${46 + 28 * Math.sin(a)}" stroke="#333" stroke-width="1.4"/>`; }).join("")}<line class="ndl" x1="40" y1="46" x2="18" y2="34" stroke="#c62828" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="46" r="3" fill="#222"/></svg>
         <div class="ebp-lbl">전원 복구 완료</div><div class="ebp-lamp"></div></div></div>`;
@@ -873,7 +936,7 @@ async function scrambleTo(text, alpha, ms = 1100) {
   const d = document.getElementById("disp"); if (!d) return;
   const kp = S.kp || { style: "pad", len: String(text).length };
   const pool = alpha ? "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789" : "0123456789", t = String(text), n = t.length, start = Date.now();
-  SFX.scramble(Math.round(ms / 60));
+  if (kp.style === "door") SFX.doorWait(ms); else SFX.scramble(Math.round(ms / 60));
   const k2 = Object.assign({}, kp, { mask: false });
   while (Date.now() - start < ms) {
     const fixed = Math.floor((Date.now() - start) / ms * n);
@@ -890,6 +953,7 @@ function keysHTML(kp, act) {
     <div class="tbar"><button class="wk2 sw2" data-act="${act.back}">한 칸 빼기</button><button class="wk2 sw2" data-act="${act.clear}">처음부터</button></div>`; }
   if (kp.style === "years") return `<div class="ykeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button class="ok-it yk" data-act="${act.key}" data-v="${n}">${n}</button>`).join("")}</div>
     <div class="tbar"><button class="wk2 sw2" data-act="${act.back}">한 칸 지우기</button><button class="wk2 sw2" data-act="${act.clear}">처음부터</button></div>`;
+  if (kp.style === "door") return `<div class="dl-panel"><div class="dl-brand">SECURE · LOCK</div><div class="dl-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="dl-k" data-act="${act.key}" data-v="${n}">${n}</button>`).join("")}<button class="dl-k fn" data-act="${act.clear}">✱<small>취소</small></button><button class="dl-k" data-act="${act.key}" data-v="0">0</button><button class="dl-k fn" data-act="${act.back}">#<small>지움</small></button></div><div class="dl-sensor"></div></div>`;
   if (kp.style === "dial") return `<div class="dial-hint">바퀴 위▲를 누르면 올라가고, 아래▼를 누르면 내려가요 · 위아래로 밀어도 돌아가요</div>`;
   if (kp.style === "wood") { const HJ = "〇一二三四五六七八九";
     return `<div class="wkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button class="wk" data-act="${act.key}" data-v="${n}"><b>${HJ[n]}</b><i>${n}</i></button>`).join("")}</div>
@@ -909,12 +973,13 @@ function device(key, kp, act) {
   if (u.style === "dial" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
   S.kp = kp; S.kpField = act.field || "";
   if (u.style === "switch" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
-  const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : (u.style === "order" || u.style === "years") ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 열기" : act.label;
+  const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : (u.style === "order" || u.style === "years") ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "door" ? "🔓 문 열기 · 체포!" : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 열기" : act.label;
   return `<div class="dev dev-${u.style}${u.style === "years" ? " dev-order" : ""} skin-${u.skin || "none"}">
     ${u.style === "wood" ? `<i class="brass b1"></i><i class="brass b2"></i><i class="brass b3"></i><i class="brass b4"></i>` : ""}
-    ${u.style === "pad" || u.style === "dial" ? `<i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>` : ""}
+    ${u.style === "door" ? `<i class="lk-hinge h1"></i><i class="lk-hinge h2"></i><i class="lk-handle"></i>` : ""}${u.style === "pad" || u.style === "dial" ? `<i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>` : ""}
     <div class="dev-l"><div class="dev-head"><span class="led"></span><span class="dev-name">${u.name}</span>${act.extraHead || ""}<span class="dev-code">${u.code}</span></div>
-    ${["pad", "dial", "wood", "switch", "order", "years"].includes(u.style) ? `<div class="dev-label">${esc(kp.label)}${kp.len ? ` · ${kp.len}자리` : ""}</div>` : ""}
+    ${u.style === "door" ? `<div class="lk-louver"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lk-plate">LOCKER <b>No. ? ? ? ?</b></div>` : ""}
+    ${["pad", "dial", "wood", "switch", "order", "years", "door"].includes(u.style) ? `<div class="dev-label">${esc(kp.label)}${kp.len ? ` · ${kp.len}자리` : ""}</div>` : ""}
     <div id="disp" class="disp-wrap">${dispHTML(kp.value, kp)}</div>
     <div id="cmsg" class="cmsg">${act.msg != null ? act.msg : S.msg}</div></div>
     <div class="dev-r">${keysHTML(kp, act)}
@@ -922,23 +987,27 @@ function device(key, kp, act) {
   </div>`;
 }
 /* ---------- 방 전용 웹앱 (국어·가정 등) : 공통 앱 안에서 전체 화면으로 열기 ---------- */
+const AUTO_APP = [1, 5];   // 입장(미션 시작)하면 전용 앱이 바로 열리는 방: 국어·가정
+const APP_STATE_KEYS = { 5: ["csi-state"] };   // 같은 주소(jinbong-t.github.io)의 전용 앱 진행 기록 — 방을 새로 시작할 때 지움
+function clearRoomAppState(r) { (APP_STATE_KEYS[r] || []).forEach(k => { try { window.localStorage.removeItem(k); } catch (e) {} }); }
 function appUrl(r) { return String((S.config && S.config["app" + r]) || "").trim(); }
-function openRoomApp(r) {
+function openRoomApp(r, atStart) {
   const url = appUrl(r); if (!url) return; closeRoomApp();
   const ov = document.createElement("div"); ov.id = "appov";
-  ov.innerHTML = `<div class="bar"><button class="btn btn-gold" id="appBack" style="padding:8px 14px">← 공통 수사 앱으로</button>
+  ov.innerHTML = `<div class="bar"><button class="btn btn-gold app-back" id="appBack">← 공통 수사 앱으로 · 코드 입력</button>
     <div class="flex-1 font-bold truncate">${ROOM_NAMES[r]} · 전용 단말기</div><div class="mono font-bold" style="color:var(--gold2);font-size:20px">남은 시간 <span id="appTimer">--:--</span></div>
     <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener" style="padding:8px 12px">화면이 안 뜨면 새 창으로 열기</a></div>
     <iframe src="${esc(url)}" allow="camera; microphone; autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  ov.querySelector("#appBack").onclick = closeRoomApp;
-  const tickApp = () => { const st = roomState(r).status; if (curRoom() !== r || (st && st !== "running")) return closeRoomApp();   // 시간이 끝나거나 방이 바뀌면 자동으로 닫기
+  ov.querySelector("#appBack").onclick = () => { if (!confirm("전용 단말기 활동을 모두 마쳤나요?\n공통 앱으로 돌아가면 단말기는 다시 열리지 않아요.")) return; (S.appDismissed = S.appDismissed || {})[r] = true; closeRoomApp(); };
+  const tickApp = () => { const st = roomState(r).status; if (curRoom() !== r || (st && st !== "running")) return closeRoomApp();   // 시작 직후(아직 status 없음)에는 닫지 않음   // 시간이 끝나거나 방이 바뀌면 자동으로 닫기
     const t = document.getElementById("appTimer"); if (t) t.textContent = fmt(remaining(r)); };
   tickApp(); S.appTick = setInterval(tickApp, 1000);
 }
 function closeRoomApp() { const o = document.getElementById("appov"); if (o) o.remove(); document.body.style.overflow = ""; if (S.appTick) { clearInterval(S.appTick); S.appTick = null; } }
-window.addEventListener("message", e => { if (e.data && e.data.ug === "close") closeRoomApp(); });   // 전용 앱의 '공통 앱으로 이동' 버튼
+window.addEventListener("message", e => { if (e.data && e.data.ug === "close") { try { (S.appDismissed = S.appDismissed || {})[curRoom()] = true; } catch (x) {} closeRoomApp(); } });   // 전용 앱의 '공통 앱으로 이동' 버튼
 function renderRoomPlay(r, rs) {
+  if (AUTO_APP.includes(r) && appUrl(r) && !(S.appDismissed || {})[r] && !document.getElementById("appov")) openRoomApp(r);   // 국어·가정: 정답 칸보다 전용 앱이 먼저 보이게
   const rc = S.config.rooms[r] || { codes: [], missions: [], keypad: "num" };
   const sc = computeScore(S.team, S.events, S.config).rooms[r];
   const subsDone = rs.subs || {};
@@ -958,10 +1027,10 @@ function renderRoomPlay(r, rs) {
         <div class="text-right"><div class="eyebrow" style="letter-spacing:.2em">TIME LEFT</div><div id="timer" class="mono text-4xl font-bold tabular-nums" style="color:var(--gold2)">${fmt(remaining(r))}</div></div>
       </div>
       ${codes.length > 1 ? `<div class="flex gap-2 mb-3">${codes.map(c => `<div class="text-xs px-3 py-1 rounded-full ${c === active ? "btn-gold" : ""}" style="${c === active ? "" : "border:1px solid var(--line)"}">${esc(c.label)}${!c.main && subsDone[c.id] ? " ✓" : ""}</div>`).join("")}</div>` : ""}
-      ${appUrl(r) ? `<div class="app-launch"><div class="flex-1"><div class="font-bold">${ROOM_NAMES[r]} 전용 단말기</div><div class="text-sm mute">이 방의 앞 단계는 전용 단말기에서 진행해요. 끝나면 [← 공통 수사 앱으로]를 눌러 돌아오세요.</div></div><button class="btn btn-gold text-lg px-5" data-act="openApp" data-room="${r}">▶ 단말기 열기</button></div>` : ""}
+      ${appUrl(r) && !AUTO_APP.includes(r) ? `<div class="app-launch"><div class="flex-1"><div class="font-bold">${ROOM_NAMES[r]} 전용 단말기</div><div class="text-sm mute">이 방의 앞 단계는 전용 단말기에서 진행해요. 끝나면 [← 공통 수사 앱으로]를 눌러 돌아오세요.</div></div><button class="btn btn-gold text-lg px-5" data-act="openApp" data-room="${r}">▶ 단말기 열기</button></div>` : ""}
       ${device(active.ui || (!active.main && ROOM_UI[r + "sub"] ? r + "sub" : r), { label: active.label + " 입력", len: active.len, value: val.toUpperCase(), alpha, items: active.items, ph: "코드를 입력하세요" }, { key: "key", back: "back", clear: "clear", submit: "submit", code: active.id, label: "제출", disabled: S.busy, field: r + ":" + active.id })}
       <div class="rv-row">${rc.note ? `<div class="reveal rv-after"><div class="reveal-h">▣ 수사 안내</div><div class="reveal-b">${esc(rc.note)}</div></div>` : ""}
-      ${reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 수신된 단서 · ${esc(c.label)}</div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
+      ${reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 다음 단계 자료 <span style="opacity:.7">· ${esc(c.label)}을(를) 풀어서 받은 단서</span></div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
     </div>
     <div class="md:col-span-2 space-y-4">
       ${noHints ? `<div class="panel p-5"><div class="font-bold mb-2">수사 본부 통신</div><p class="text-sm mute leading-relaxed">이 방은 <b class="gold">힌트가 없습니다.</b> 모둠원과 함께 활동지의 단서를 끝까지 추리하세요.${rc.wrongLock ? `<br>오답을 입력하면 <b style="color:var(--red)">${rc.wrongLock}초 동안</b> 입력할 수 없어요.` : ""}</p></div>` : `<div class="panel p-5">
@@ -1021,6 +1090,7 @@ async function submitCode(codeId) {
     if (!code.main) {
       await DB.update("teams/" + S.teamId, { [`rooms.${r}.subs.${codeId}`]: true });
       S.msg = `<span style="color:var(--green)">${esc(code.okMsg || "확인!")}</span>`;
+      if (code.popup) showStepPopup(code.popup);
     } else {
       const p = await DB.tx("teams/" + S.teamId, cur => (cur.rooms[r] && cur.rooms[r].status === "running") ? { rooms: { [r]: { status: "solved", endAt: DB.TS } } } : null);
       if (p) { await DB.create(`teams/${S.teamId}/events/correct_${r}`, { teamId: S.teamId, type: "correct", room: r, at: DB.TS }); await makeRequest(r, true); }
@@ -1037,10 +1107,18 @@ async function submitCode(codeId) {
   }
   S.busy = false; render();
 }
+function showStepPopup(pp) {   // 다음 단계가 실물 자물쇠일 때 크게 안내
+  const box = document.createElement("div"); box.className = "modal"; box.style.zIndex = 150;
+  box.innerHTML = `<div class="panel step-pop fade"><div class="sp-ico"><svg viewBox="0 0 120 120"><rect x="14" y="40" width="92" height="66" rx="6" fill="#7a4a24" stroke="#2a1608" stroke-width="4"/><rect x="14" y="40" width="92" height="16" fill="#a5703c"/><rect x="46" y="64" width="28" height="30" rx="4" fill="#c9cdd2" stroke="#444" stroke-width="2"/><path d="M50 64 v-8 a10 10 0 0 1 20 0 v8" fill="none" stroke="#888" stroke-width="4"/>${[0, 1, 2].map(i => `<rect x="${49 + i * 8}" y="74" width="6" height="12" rx="1" fill="#222"/>`).join("")}</svg></div>
+    <div class="sp-title">${esc(pp.title)}</div><div class="sp-body">${esc(pp.body).replace(/\n/g, "<br>")}</div>
+    <button class="btn btn-gold w-full text-xl" style="padding:16px 0">확인했어요 · 책 상자로 가기</button></div>`;
+  box.querySelector("button").onclick = () => box.remove();
+  document.body.appendChild(box); try { SFX.stamp(); } catch (e) {}
+}
 const HINT_MAX = 2;
-function openHint(m, l) {
+function openHint(m, l, justOpened) {
   const r = curRoom(), mis = S.config.rooms[r].missions[m];
-  const already = S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
+  const already = justOpened || S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);   // 방금 [열기]를 눌렀으면 바로 보여 줌 (서버 반영 전 확인창이 또 뜨던 문제)
   const show = () => {
     $modal.innerHTML = `<div class="modal" data-act="closeModal"><div class="panel p-6 max-w-lg w-full fade">
       <div class="text-xs gold tracking-widest mb-1">수사 본부 통신 · ${l}단계</div><div class="font-bold mb-3">${esc(mis.name)}</div>
@@ -1059,8 +1137,9 @@ function openHint(m, l) {
 }
 async function confirmHint(m, l) {
   const r = curRoom();
-  await DB.create(`teams/${S.teamId}/events/hint_${r}_${m}_${l}`, { teamId: S.teamId, type: "hint", room: r, mission: m, level: l, at: DB.TS });
-  openHint(m, l);
+  if (S.hintBusy) return; S.hintBusy = true;
+  try { await DB.create(`teams/${S.teamId}/events/hint_${r}_${m}_${l}`, { teamId: S.teamId, type: "hint", room: r, mission: m, level: l, at: DB.TS }); } finally { S.hintBusy = false; }
+  openHint(m, l, true);
 }
 
 function fitModal() {   // 모달이 화면보다 크면 축소
@@ -1103,7 +1182,7 @@ function renderFinal() {
       </div>
       <div class="panel p-6">
         <p class="mute text-sm mb-3">선생님만 입력합니다.</p>
-        ${device("teacher", { label: "확인 코드", len: 4, value: v, mask: !showPlain, ph: "확인 코드" }, { key: "ukey", back: "uback", clear: "uclear", submit: "unlock", label: "확인", field: "unlock", disabled: locked || S.busy, msg: locked ? `<span style="color:var(--red)">잠금 중 · 잠시 후 다시 시도하세요</span>` : S.msg, extraHead: `<button class="btn btn-line px-3 py-1 text-xs ml-2" data-act="eye">숫자 보기</button>` })}
+        ${device("teacher", { label: "확인 코드", len: 4, value: v, mask: !showPlain, ph: "확인 코드" }, { key: "ukey", back: "uback", clear: "uclear", submit: "unlock", label: "확인", field: "unlock", disabled: locked || S.busy, msg: locked ? `<span style="color:var(--red)">잠금 중 · 잠시 후 다시 시도하세요</span>` : S.msg })}
       </div>
     </div>${disclaimer}</div>`;
     if (locked || S.eyeUntil > Date.now()) S.tick = setInterval(() => { if ((t.unlockLockedUntil || 0) <= DB.now() && S.eyeUntil <= Date.now()) render(); }, 500);
@@ -1241,9 +1320,12 @@ async function tryFinal() {
   if (p && !ok) await DB.add(`teams/${S.teamId}/events`, { teamId: S.teamId, type: "wrong", room: "final", main: true, at: DB.TS });
   await scrambleTo(v, false, 1600);
   let close = null;
+  const isDoor = S.kp && S.kp.style === "door", dv = document.querySelector(".dev-door");
+  if (ok && isDoor) { SFX.doorOpen(); if (dv) dv.classList.add("opened"); await new Promise(r => setTimeout(r, 1500)); }
+  if (!ok && isDoor) { SFX.doorErr(); if (dv) { dv.classList.remove("denied"); void dv.offsetWidth; dv.classList.add("denied"); } await new Promise(r => setTimeout(r, 900)); }
   if (ok) { S.justFinished = true; close = await arrestShow(); }
   else if (p && p.finalResult === "fail") { S.justFinished = true; close = await escapeShow(); }
-  else { SFX.wrong(); await fx("bad", "WRONG LOCKER", "마지막 기회가 남았습니다", 1100); }
+  else { if (!isDoor) SFX.wrong(); await fx("bad", "WRONG LOCKER", "마지막 기회가 남았습니다", 1100); }
   if (p && !ok) S.msg = p.finalResult ? "" : `<span style="color:var(--red)">틀렸습니다. 마지막 기회입니다! (-2점)</span>`;
   S.anim = false; S.busy = false; render();
   if (close) close();                              // 결과 화면을 그린 뒤 연출을 걷어냄
@@ -1333,7 +1415,7 @@ document.addEventListener("click", async e => {
   if (a === "videoDone") { const bt = document.getElementById("vdone"); if (bt && bt.disabled) return; }
   if (a === "videoDone") return DB.update("teams/" + S.teamId, { stage: "popup" });
   if (a === "popupOk") { $modal.innerHTML = ""; return DB.update("teams/" + S.teamId, { stage: "rooms" }); }
-  if (a === "start") { SFX.start(); fx("gold", "MISSION START", `${ROOM_NAMES[curRoom()]} · 15:00`, 1000); const sr = curRoom(); const p = startRoom(); if (sr === 1 && appUrl(1)) setTimeout(() => openRoomApp(1), 1300); return p; }   // 국어: 시작하면 전용 앱 자동 열기
+  if (a === "start") { SFX.start(); fx("gold", "MISSION START", `${ROOM_NAMES[curRoom()]} · 15:00`, 1000); const sr = curRoom(); if (AUTO_APP.includes(sr) && appUrl(sr)) { clearRoomAppState(sr); openRoomApp(sr, true); } return startRoom(); }   // 국어: 시작하면 전용 앱 자동 열기
   if (a === "suspects") return showSuspects();
   if (a === "arrive") { S.msg = ""; return DB.tx("teams/" + S.teamId, cur => { const r = cur.route[cur.roundIdx]; return (cur.rooms[r] && cur.rooms[r].delivered && cur.roundIdx < 5) ? { roundIdx: cur.roundIdx + 1 } : null; }); }
   if (a === "toWarrant") return DB.update("teams/" + S.teamId, { stage: "warrant" });
