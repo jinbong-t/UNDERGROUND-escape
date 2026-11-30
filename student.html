@@ -449,7 +449,7 @@
     .ug-hd .caption{font-size:24px!important}
   }
   @media (orientation:landscape){ .sus-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important} .sus-grid .text-sm{font-size:12.5px;line-height:1.45} }
-  @media (orientation:landscape){ .vbox{max-width:calc(56vh * 16 / 9);margin-left:auto;margin-right:auto} }
+  @media (orientation:landscape){ .vbox,.vbox~#vdone{max-width:max(calc((100vh - 235px) * 16 / 9),560px);margin-left:auto;margin-right:auto;display:block} .vbox{display:flex} }
   @media (orientation:landscape) and (max-height:860px){
     .panel.p-5,.panel.p-6{padding:14px!important}
     .room-no{font-size:16px}
