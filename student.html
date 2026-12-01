@@ -31,6 +31,7 @@
   #appov .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#17120d;border-bottom:1px solid rgba(217,164,65,.35)}
   #appov .app-back{padding:10px 18px;font-size:17px;animation:backPulse 1.6s ease-in-out infinite}
   @keyframes backPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}50%{box-shadow:0 0 0 8px rgba(255,209,102,0)}}
+  #appov .app-hint{font-size:14px;font-weight:700;color:var(--gold2);padding:8px 12px;border:1px dashed rgba(217,164,65,.5);border-radius:10px}
   #appov iframe{flex:1;width:100%;border:0;background:#000}
   .room-no{font-family:"Gowun Batang",serif;font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:28px;text-shadow:0 0 24px rgba(217,164,65,.35)}
   .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
@@ -280,6 +281,9 @@
   .dev-door.opened{animation:lkopen 1.4s ease-in-out forwards;transform-origin:left center}
   @keyframes lkopen{0%,45%{transform:perspective(1200px) rotateY(0)}100%{transform:perspective(1200px) rotateY(-18deg)}}
   .dev-door.denied .dl-sensor{background:#ff4a3a;box-shadow:0 0 12px #ff4a3a}.dev-door.denied .dl-lcd{animation:shake .4s}
+  .sus-box{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#0d0a07;border:2px solid var(--gold)}
+  .sus-ico{font-size:28px}.sus-in{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--ink);font-size:26px;font-weight:700}
+  .sus-in::placeholder{color:#5d5246;font-weight:400}
   /* 금고(교사) */
   .skin-vault{background:linear-gradient(145deg,#4a4d52,#2b2d31 45%,#1d1e21);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 30px rgba(0,0,0,.6)}
   .skin-vault::before{content:"";position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -456,6 +460,11 @@
   }
   /* 단서 수신 패널 */
   .reveal.rv-after{margin:12px 0 0}
+  .prob-card{border:2px solid var(--gold);border-radius:14px;background:rgba(201,162,39,.08);padding:18px 20px}
+  .prob-h{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}.prob-tag{background:var(--gold);color:#1a120a;border-radius:8px;padding:2px 10px;font-size:15px}
+  .prob-sub{font-size:14px;color:var(--mute);margin:6px 0 12px}
+  .prob-b{white-space:pre-wrap;font-size:17px;line-height:1.7;background:#0d0a07;border-radius:10px;padding:14px 16px}
+  .prob-card.mono-r .prob-b{font-family:"IBM Plex Mono",monospace;font-size:18px}
   .reveal{border:1px dashed var(--gold);background:rgba(201,162,39,.08);border-radius:12px;padding:12px 14px;margin-bottom:12px;animation:revIn .6s ease}
   .reveal-h{font-size:12px;letter-spacing:.12em;color:var(--gold2);margin-bottom:6px}
   .reveal-b{white-space:pre-wrap;line-height:1.7;font-size:15px}
@@ -642,7 +651,7 @@ const curRoom = () => S.team.route[S.team.roundIdx];
 const roomState = r => (S.team.rooms && S.team.rooms[r]) || {};
 const remaining = r => { const rs = roomState(r); if (!rs.startAt) return ROOM_SEC; return (rs.startAt + (ROOM_SEC + Number(rs.adjust || 0)) * 1000 - DB.now()) / 1000; };
 
-function screenKey() { const t = S.team; if (!t) return "login"; const rs = t.route ? ((t.rooms || {})[t.route[t.roundIdx]] || {}) : {}; return [t.stage, t.roundIdx, rs.status, rs.delivered, t.finalUnlocked, t.finalResult].join("|"); }
+function screenKey() { const t = S.team; if (!t) return "login"; const rs = t.route ? ((t.rooms || {})[t.route[t.roundIdx]] || {}) : {}; return [t.stage, t.roundIdx, rs.status, rs.delivered, t.finalUnlocked, t.finalLocker, t.finalResult].join("|"); }
 function fitApp() {   // 내용이 화면보다 크면 #app 전체를 축소해 스크롤 없이 한 화면에
   const a = $app; if (!a) return; a.style.zoom = 1; a.style.paddingTop = "";
   const H = window.innerHeight, h = document.documentElement.scrollHeight;
@@ -1049,19 +1058,21 @@ function device(key, kp, act) {
   </div>`;
 }
 /* ---------- 방 전용 웹앱 (국어·가정 등) : 공통 앱 안에서 전체 화면으로 열기 ---------- */
-const AUTO_APP = [1, 5];   // 입장(미션 시작)하면 전용 앱이 바로 열리는 방: 국어·가정
+const AUTO_APP = [1, 5];
+const PROBLEM_FIRST = [4];   // 기술: 2단계 자료를 문제로 먼저 보여 주고, 다 풀면 입력기를 띄움
+const APP_SELF_CLOSE = [5];   // 가정실 앱은 마지막 [공통 앱으로 이동]에서 스스로 닫힘 → 중간에 나가는 버튼 없음   // 입장(미션 시작)하면 전용 앱이 바로 열리는 방: 국어·가정
 const APP_STATE_KEYS = { 5: ["csi-state"] };   // 같은 주소(jinbong-t.github.io)의 전용 앱 진행 기록 — 방을 새로 시작할 때 지움
 function clearRoomAppState(r) { (APP_STATE_KEYS[r] || []).forEach(k => { try { window.localStorage.removeItem(k); } catch (e) {} }); }
 function appUrl(r) { return String((S.config && S.config["app" + r]) || "").trim(); }
 function openRoomApp(r, atStart) {
   const url = appUrl(r); if (!url) return; closeRoomApp();
   const ov = document.createElement("div"); ov.id = "appov";
-  ov.innerHTML = `<div class="bar"><button class="btn btn-gold app-back" id="appBack">← 공통 수사 앱으로 · 코드 입력</button>
+  ov.innerHTML = `<div class="bar">${APP_SELF_CLOSE.includes(r) ? `<div class="app-hint">활동을 끝까지 하면 마지막에 자동으로 공통 앱으로 돌아와요</div>` : `<button class="btn btn-gold app-back" id="appBack">← 공통 수사 앱으로 · 코드 입력</button>`}
     <div class="flex-1 font-bold truncate">${ROOM_NAMES[r]} · 전용 단말기</div><div class="mono font-bold" style="color:var(--gold2);font-size:20px">남은 시간 <span id="appTimer">--:--</span></div>
     <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener" style="padding:8px 12px">화면이 안 뜨면 새 창으로 열기</a></div>
     <iframe src="${esc(url)}" allow="camera; microphone; autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  ov.querySelector("#appBack").onclick = () => { if (!confirm("전용 단말기 활동을 모두 마쳤나요?\n공통 앱으로 돌아가면 단말기는 다시 열리지 않아요.")) return; (S.appDismissed = S.appDismissed || {})[r] = true; closeRoomApp(); };
+  const ab = ov.querySelector("#appBack"); if (ab) ab.onclick = () => { if (!confirm("전용 단말기 활동을 모두 마쳤나요?\n공통 앱으로 돌아가면 단말기는 다시 열리지 않아요.")) return; (S.appDismissed = S.appDismissed || {})[r] = true; closeRoomApp(); };
   const tickApp = () => { const st = roomState(r).status; if (curRoom() !== r || (st && st !== "running")) return closeRoomApp();   // 시작 직후(아직 status 없음)에는 닫지 않음   // 시간이 끝나거나 방이 바뀌면 자동으로 닫기
     const t = document.getElementById("appTimer"); if (t) t.textContent = fmt(remaining(r)); };
   tickApp(); S.appTick = setInterval(tickApp, 1000);
@@ -1078,6 +1089,7 @@ function renderRoomPlay(r, rs) {
   const val = S.input[r + ":" + active.id] || "";
   const alpha = active.alpha != null ? !!active.alpha : rc.keypad === "alpha";
   const reveals = codes.filter(c => !c.main && subsDone[c.id] && c.reveal);
+  const probMode = PROBLEM_FIRST.includes(r) && active.main && reveals.length && !((S.probSeen || {})[r]);   // 기술: 답 입력 전에 문제부터
   const hintCap = S.events.filter(e => e.type === "hint" && e.room === r).length >= HINT_MAX;
   const noHints = r === 1 || !(rc.missions || []).some(m => m.h1 || m.h2);   // 국어(사건 진술 모순 분석실)는 힌트 없음
   const opened = (m, l) => S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
@@ -1090,9 +1102,9 @@ function renderRoomPlay(r, rs) {
       </div>
       ${codes.length > 1 ? `<div class="flex gap-2 mb-3">${codes.map(c => `<div class="text-xs px-3 py-1 rounded-full ${c === active ? "btn-gold" : ""}" style="${c === active ? "" : "border:1px solid var(--line)"}">${esc(c.label)}${!c.main && subsDone[c.id] ? " ✓" : ""}</div>`).join("")}</div>` : ""}
       ${appUrl(r) && !AUTO_APP.includes(r) ? `<div class="app-launch"><div class="flex-1"><div class="font-bold">${ROOM_NAMES[r]} 전용 단말기</div><div class="text-sm mute">이 방의 앞 단계는 전용 단말기에서 진행해요. 끝나면 [← 공통 수사 앱으로]를 눌러 돌아오세요.</div></div><button class="btn btn-gold text-lg px-5" data-act="openApp" data-room="${r}">▶ 단말기 열기</button></div>` : ""}
-      ${device(active.ui || (!active.main && ROOM_UI[r + "sub"] ? r + "sub" : r), { label: active.label + " 입력", len: active.len, value: val.toUpperCase(), alpha, items: active.items, ph: "코드를 입력하세요" }, { key: "key", back: "back", clear: "clear", submit: "submit", code: active.id, label: "제출", disabled: S.busy, field: r + ":" + active.id })}
+      ${probMode ? `<div class="prob-card ${reveals[reveals.length - 1].revealMono ? "mono-r" : ""}"><div class="prob-h"><span class="prob-tag">문제</span>${esc((rc.missions[1] || {}).name || "다음 단계")}</div><div class="prob-sub">아래 자료를 먼저 풀고, 답이 나오면 [답 입력하기]를 누르세요.</div><div class="reveal-b prob-b">${esc(reveals[reveals.length - 1].reveal)}</div><button class="btn btn-gold w-full text-xl mt-4" style="padding:16px 0" data-act="probDone" data-room="${r}">다 풀었어요 · 답 입력하기 ▶</button></div>` : device(active.ui || (!active.main && ROOM_UI[r + "sub"] ? r + "sub" : r), { label: active.label + " 입력", len: active.len, value: val.toUpperCase(), alpha, items: active.items, ph: "코드를 입력하세요" }, { key: "key", back: "back", clear: "clear", submit: "submit", code: active.id, label: "제출", disabled: S.busy, field: r + ":" + active.id })}
       <div class="rv-row">${rc.note ? `<div class="reveal rv-after"><div class="reveal-h">▣ 수사 안내</div><div class="reveal-b">${esc(rc.note)}</div></div>` : ""}
-      ${reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 다음 단계 자료 <span style="opacity:.7">· ${esc(c.label)}을(를) 풀어서 받은 단서</span></div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
+      ${probMode ? "" : reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 다음 단계 자료 <span style="opacity:.7">· ${esc(c.label)}을(를) 풀어서 받은 단서</span></div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
     </div>
     <div class="md:col-span-2 space-y-4">
       ${noHints ? `<div class="panel p-5"><div class="font-bold mb-2">수사 본부 통신</div><p class="text-sm mute leading-relaxed">이 방은 <b class="gold">힌트가 없습니다.</b> 모둠원과 함께 활동지의 단서를 끝까지 추리하세요.${rc.wrongLock ? `<br>오답을 입력하면 <b style="color:var(--red)">${rc.wrongLock}초 동안</b> 입력할 수 없어요.` : ""}</p></div>` : `<div class="panel p-5">
@@ -1267,6 +1279,20 @@ function renderFinal() {
   }
   const v = S.input.final || "";
   const left = 2 - (t.finalTries || 0);
+  if (t.finalLocker) {   // 사물함은 열렸다 → 범인 이름(직함) 또는 코드명 입력
+    $app.innerHTML = `<div class="fade">${header()}
+    <div class="panel p-6 sm:p-8 max-w-2xl mx-auto sus-step">
+      <div class="eyebrow mb-1">Final · Step 2</div>
+      <h2 class="caption text-3xl mb-2">사물함이 열렸다! 주인은 누구인가?</h2>
+      <p class="mb-1">${v ? `사물함 <b class="gold">${esc(v)}</b>의` : "열린 사물함의"} 주인 = 그림자 도둑입니다. 용의자 DB에서 찾아 <b class="gold">이름(직함) 또는 코드명</b>을 입력하세요.</p>
+      <p class="mute text-sm mb-4">예) ○○ 선생님 · 코드명 영어 이름 &nbsp;|&nbsp; 남은 기회 <b class="gold">${left}</b>번 (사물함 번호와 합쳐서 2번)</p>
+      <div class="sus-box"><div class="sus-ico">🔍</div><input id="susIn" class="sus-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="범인의 이름 또는 코드명" value="${esc(S.input.sus || "")}"></div>
+      <div id="cmsg" class="cmsg">${S.msg || ""}</div>
+      <div class="flex gap-3 mt-2"><button class="btn btn-line text-lg px-5" data-act="suspects">용의자 DB 보기</button><button class="btn btn-red flex-1 text-xl" data-act="finalSus" ${S.busy ? "disabled" : ""}>🚨 범인 지목 · 체포!</button></div>
+    </div>${disclaimer}</div>`;
+    const inp = document.getElementById("susIn"); if (inp) { inp.oninput = () => { S.input.sus = inp.value; }; inp.onkeydown = e => { if (e.key === "Enter") tryFinalSus(); }; }
+    return;
+  }
   $app.innerHTML = `<div class="fade">${header()}
   <div class="panel p-6 sm:p-8 max-w-xl mx-auto">
     <div class="eyebrow mb-1">Final Code</div>
@@ -1395,10 +1421,12 @@ async function tryFinal() {
   S.anim = true;                                   // 연출 중에는 화면을 다시 그리지 않음
   S.input.final = "";
   // 결과를 먼저 저장 → 연출 도중 새로고침해도 결과가 유지됨
+  S.lastLocker = v;
   const p = await DB.tx("teams/" + S.teamId, cur => {
-    if (!cur.finalUnlocked || cur.finalResult || (cur.finalTries || 0) >= 2) return null;
+    if (!cur.finalUnlocked || cur.finalResult || cur.finalLocker || (cur.finalTries || 0) >= 2) return null;
+    if (ok) return { finalLocker: true };                         // 사물함 통과 → 다음은 범인 이름 입력
     const tries = (cur.finalTries || 0) + 1;
-    return { finalTries: tries, finalResult: ok ? "success" : (tries >= 2 ? "fail" : ""), finalAt: DB.TS };
+    return { finalTries: tries, finalResult: tries >= 2 ? "fail" : "", finalAt: DB.TS };
   });
   if (p && !ok) await DB.add(`teams/${S.teamId}/events`, { teamId: S.teamId, type: "wrong", room: "final", main: true, at: DB.TS });
   await scrambleTo(v, false, 1600);
@@ -1406,12 +1434,31 @@ async function tryFinal() {
   const isDoor = S.kp && S.kp.style === "door", dv = document.querySelector(".dev-door");
   if (ok && isDoor) { SFX.doorOpen(); if (dv) dv.classList.add("opened"); await new Promise(r => setTimeout(r, 1000)); }
   if (!ok && isDoor) { SFX.doorErr(); if (dv) { dv.classList.remove("denied"); void dv.offsetWidth; dv.classList.add("denied"); } await new Promise(r => setTimeout(r, 900)); }
-  if (ok) { S.justFinished = true; close = await arrestShow(); }
+  if (ok) { S.input.final = v; S.msg = ""; }
   else if (p && p.finalResult === "fail") { S.justFinished = true; close = await escapeShow(); }
   else { if (!isDoor) SFX.wrong(); await fx("bad", "WRONG LOCKER", "마지막 기회가 남았습니다", 1100); }
   if (p && !ok) S.msg = p.finalResult ? "" : `<span style="color:var(--red)">틀렸습니다. 마지막 기회입니다! (-2점)</span>`;
   S.anim = false; S.busy = false; render();
   if (close) close();                              // 결과 화면을 그린 뒤 연출을 걷어냄
+}
+const SUSPECT_HASHES = ["3f19759db6a0e235ff28f62f58b567d14676fbe8db60e0a1d91555a3a1d59602", "48ed4f85f0e0e327fdb461bc5be3f7f7ff81e03d7c442d51013f50da85947ade", "534675459d19568098e33d026bd40d0e0f84c5ac359db314f7b7d6ad94de05f5", "5841677bb5fbbefdc48608869936ae70946fc4ee9fc8de4efc842ef70df074d5", "5c0459e90cf504809c716b8424b217772bcd8deafd8ceb6bf744e641d731e8af", "7cda57137b10bdca4f7e9a5d65e5c8bce262bf109903e9e2ec8329ae019f099d", "7d946a4ea79e21ccb6adefe0703d1b480da43b995853e193d192c7d490a65fc4", "88b894e45eea4aa773ea05a0ea5c2d6be4b9b6a0e440190adcc361856696cc08", "98b48037df3109c0199a18b65c007ff179738c3f18dcf8c2a34049481f4e2e1c", "a127df2f6dd7435233a6cc26133a797afa15d00ea3c9655fcea8ec5e36ee9523", "a9ab5ed243b472a0fc853df52508ac1f9d57356d56d042c59eb999f964e9ef2a", "ad2e1b39bdaea4d69c74b818ab49197811638b36b5583126432aebbb7d85b466", "bdc8da5f983342d4a781c8e2db37b907f3e0bf46eca3d9077e5c748532083041", "cd7cda1c28fe89ad34110b70d463167457c9838504b1da28e96608fbc313529b", "d4f66967525cc38c4debff9f93a94a849bef50eea5291395030b70dc8564d40e"];   // 범인 이름·직함·코드명 (평문 없이 해시로만)
+async function tryFinalSus() {
+  const raw = (S.input.sus || "").replace(/[·.,]/g, "").trim(); if (!raw || S.busy) return;
+  S.busy = true; S.anim = true;
+  const ok = SUSPECT_HASHES.includes(await hashCode("suspect", raw));
+  const p = await DB.tx("teams/" + S.teamId, cur => {
+    if (!cur.finalLocker || cur.finalResult || (cur.finalTries || 0) >= 2) return null;
+    if (ok) return { finalResult: "success", finalAt: DB.TS };
+    const tries = (cur.finalTries || 0) + 1;
+    return { finalTries: tries, finalResult: tries >= 2 ? "fail" : "", finalAt: DB.TS };
+  });
+  if (p && !ok) await DB.add(`teams/${S.teamId}/events`, { teamId: S.teamId, type: "wrong", room: "final", main: true, at: DB.TS });
+  let close = null;
+  if (ok) { S.justFinished = true; S.input.sus = ""; close = await arrestShow(); }
+  else if (p && p.finalResult === "fail") { S.justFinished = true; close = await escapeShow(); }
+  else { SFX.wrong(); await fx("bad", "WRONG SUSPECT", "마지막 기회가 남았습니다", 1100); S.input.sus = ""; S.msg = `<span style="color:var(--red)">사물함 주인이 아닙니다. 마지막 기회입니다! (-2점)</span>`; }
+  S.anim = false; S.busy = false; render();
+  if (close) close();
 }
 function renderResult() {
   const t = S.team, sc = computeScore(t, S.events, S.config);
@@ -1536,7 +1583,9 @@ document.addEventListener("click", async e => {
   if (a === "fkey") { S.msg = ""; if ((S.input.final || "").length < 4) S.input.final = (S.input.final || "") + v; return setDisp(S.input.final, "4자리"); }
   if (a === "fback") { S.input.final = (S.input.final || "").slice(0, -1); return setDisp(S.input.final, "4자리"); }
   if (a === "fclear") { S.input.final = ""; return setDisp("", "4자리"); }
+  if (a === "probDone") { (S.probSeen = S.probSeen || {})[+b.dataset.room] = true; return render(); }
   if (a === "final") return tryFinal();
+  if (a === "finalSus") return tryFinalSus();
 });
 
 /* ---------- 구독 ---------- */
