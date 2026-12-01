@@ -244,7 +244,7 @@ function renderSettings() {
     <label>엔딩 영상 <span class="mute">(파일 이름 또는 YouTube 링크)</span><input class="w-full mt-1" data-cfg="endingVideo" value="${esc(c.endingVideo)}" placeholder="https://youtu.be/..."></label>
     <label>최종 코드(사물함) 새 정답<input class="w-full mt-1" data-cfg="finalNew" placeholder="${c.finalHash ? "설정됨 · 바꿀 때만 입력" : "미설정"}"></label>
   </div>
-  <div class="panel p-4 text-sm"><div class="font-bold mb-1">방 전용 웹앱 주소 <span class="mute font-normal">· 주소를 넣으면 그 방 학생 화면에 [▶ 단말기 열기] 버튼이 생기고, 공통 앱 안에서 전체 화면으로 열려요. 비워 두면 버튼이 없어요.</span></div>
+  <div class="panel p-4 text-sm"><div class="font-bold mb-1">방 전용 웹앱 주소 <span class="mute font-normal">· 주소를 넣으면 공통 앱 안에서 전체 화면으로 열려요. 국어·가정은 [미션 시작] 때 자동으로, 다른 방은 [▶ 단말기 열기] 버튼으로 열려요. 비워 두면 열리지 않아요.</span></div>
     <div class="grid md:grid-cols-2 gap-3 mt-2">${[1, 2, 3, 4, 5, 6].map(r => `<label>${ROOM_SUBJ[r]} · ${ROOM_NAMES[r]}<input class="w-full mt-1" data-cfg="app${r}" value="${esc(c["app" + r] || "")}" placeholder="https://... (없으면 비워 두기)"></label>`).join("")}</div></div>
   ${[1, 2, 3, 4, 5, 6].map(r => { const rc = c.rooms[r]; return `<div class="panel p-4 text-sm">
     <div class="flex items-center justify-between mb-3"><div class="font-bold text-base">ROOM 0${r} · ${ROOM_SUBJ[r]} · ${ROOM_NAMES[r]}</div>

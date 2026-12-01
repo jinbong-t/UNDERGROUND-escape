@@ -31,6 +31,7 @@
   #appov .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#17120d;border-bottom:1px solid rgba(217,164,65,.35)}
   #appov .app-back{padding:10px 18px;font-size:17px;animation:backPulse 1.6s ease-in-out infinite}
   @keyframes backPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}50%{box-shadow:0 0 0 8px rgba(255,209,102,0)}}
+  .app-re{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:10px;border:1px dashed rgba(217,164,65,.45);border-radius:10px;font-size:14px;color:var(--mute)}.app-re .btn{white-space:nowrap;padding:8px 14px}
   #appov .app-hint{font-size:14px;font-weight:700;color:var(--gold2);padding:8px 12px;border:1px dashed rgba(217,164,65,.5);border-radius:10px}
   #appov iframe{flex:1;width:100%;border:0;background:#000}
   .room-no{font-family:"Gowun Batang",serif;font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:28px;text-shadow:0 0 24px rgba(217,164,65,.35)}
@@ -642,7 +643,7 @@ const disclaimer = `<footer class="ug-foot"><div class="foot-row"><span class="f
 function header(sub) {
   const sc = S.team ? computeScore(S.team, S.events, S.config) : null;
   return `<div class="flex items-center justify-between mb-3 ug-hd">
-    <button data-act="title" class="text-left"><div class="eyebrow">Project · 봉인된 금고와 그림자 도둑</div><div class="caption text-2xl sm:text-3xl" style="letter-spacing:.04em">THE UNDERGROUND</div></button>
+    <button data-act="title" class="text-left" style="touch-action:manipulation"><div class="eyebrow">Project · 봉인된 금고와 그림자 도둑</div><div class="caption text-2xl sm:text-3xl" style="letter-spacing:.04em">THE UNDERGROUND</div></button>
     ${S.team ? `<div class="text-right text-sm"><div class="mono text-xs mute" style="letter-spacing:.18em"><button data-act="sfx" class="sfx-btn ${SFX.on ? "on" : ""}">SOUND ${SFX.on ? "ON" : "OFF"}</button> CASE 1926-${S.team.cls}${S.team.group}</div><div>${S.team.cls}반 ${S.team.group}모둠 · ${esc(S.team.leader)}</div>${sub || ""}${S.team.stage === "rooms" || S.team.stage === "warrant" ? `<div class="gold font-bold">현재 ${sc.sum + sc.finalScore + Number(S.team.scoreAdjust || 0)}점</div>` : ""}</div>` : ""}
   </div>`;
 }
@@ -1060,19 +1061,22 @@ function device(key, kp, act) {
 /* ---------- 방 전용 웹앱 (국어·가정 등) : 공통 앱 안에서 전체 화면으로 열기 ---------- */
 const AUTO_APP = [1, 5];
 const PROBLEM_FIRST = [4];   // 기술: 2단계 자료를 문제로 먼저 보여 주고, 다 풀면 입력기를 띄움
-const APP_SELF_CLOSE = [5];   // 가정실 앱은 마지막 [공통 앱으로 이동]에서 스스로 닫힘 → 중간에 나가는 버튼 없음   // 입장(미션 시작)하면 전용 앱이 바로 열리는 방: 국어·가정
+const APP_SELF_CLOSE = [5];
+const APP_REOPEN = [1];
+function roomNote(r, rc) { return r === 5 ? "단계 1(얼룩)·단계 2(보존함)는 가정실 단말기에서 풀었어요. 이 화면에는 단계 3 · 침입자가 마신 음료의 최종 코드(4자리)만 입력하세요." : (rc.note || ""); }   // 국어: 공통 앱에서 답을 적다가 단말기 화면을 다시 볼 수 있게   // 가정실 앱은 마지막 [공통 앱으로 이동]에서 스스로 닫힘 → 중간에 나가는 버튼 없음   // 입장(미션 시작)하면 전용 앱이 바로 열리는 방: 국어·가정
 const APP_STATE_KEYS = { 5: ["csi-state"] };   // 같은 주소(jinbong-t.github.io)의 전용 앱 진행 기록 — 방을 새로 시작할 때 지움
 function clearRoomAppState(r) { (APP_STATE_KEYS[r] || []).forEach(k => { try { window.localStorage.removeItem(k); } catch (e) {} }); }
 function appUrl(r) { return String((S.config && S.config["app" + r]) || "").trim(); }
 function openRoomApp(r, atStart) {
-  const url = appUrl(r); if (!url) return; closeRoomApp();
+  let url = appUrl(r); if (!url) return; closeRoomApp();
+  if (APP_SELF_CLOSE.includes(r) && S.team) { try { const u = new URL(url, location.href); u.searchParams.set("ucls", S.team.cls); u.searchParams.set("ugrp", S.team.group); url = u.toString(); } catch (e) {} }   // 가정실 앱에 반·모둠 넘겨주기
   const ov = document.createElement("div"); ov.id = "appov";
   ov.innerHTML = `<div class="bar">${APP_SELF_CLOSE.includes(r) ? `<div class="app-hint">활동을 끝까지 하면 마지막에 자동으로 공통 앱으로 돌아와요</div>` : `<button class="btn btn-gold app-back" id="appBack">← 공통 수사 앱으로 · 코드 입력</button>`}
     <div class="flex-1 font-bold truncate">${ROOM_NAMES[r]} · 전용 단말기</div><div class="mono font-bold" style="color:var(--gold2);font-size:20px">남은 시간 <span id="appTimer">--:--</span></div>
     <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener" style="padding:8px 12px">화면이 안 뜨면 새 창으로 열기</a></div>
     <iframe src="${esc(url)}" allow="camera; microphone; autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  const ab = ov.querySelector("#appBack"); if (ab) ab.onclick = () => { if (!confirm("전용 단말기 활동을 모두 마쳤나요?\n공통 앱으로 돌아가면 단말기는 다시 열리지 않아요.")) return; (S.appDismissed = S.appDismissed || {})[r] = true; closeRoomApp(); };
+  const ab = ov.querySelector("#appBack"); if (ab) ab.onclick = () => { if (!APP_REOPEN.includes(r) && !confirm("전용 단말기 활동을 모두 마쳤나요?\n공통 앱으로 돌아가면 단말기는 다시 열리지 않아요.")) return; (S.appDismissed = S.appDismissed || {})[r] = true; closeRoomApp(); };
   const tickApp = () => { const st = roomState(r).status; if (curRoom() !== r || (st && st !== "running")) return closeRoomApp();   // 시작 직후(아직 status 없음)에는 닫지 않음   // 시간이 끝나거나 방이 바뀌면 자동으로 닫기
     const t = document.getElementById("appTimer"); if (t) t.textContent = fmt(remaining(r)); };
   tickApp(); S.appTick = setInterval(tickApp, 1000);
@@ -1102,8 +1106,9 @@ function renderRoomPlay(r, rs) {
       </div>
       ${codes.length > 1 ? `<div class="flex gap-2 mb-3">${codes.map(c => `<div class="text-xs px-3 py-1 rounded-full ${c === active ? "btn-gold" : ""}" style="${c === active ? "" : "border:1px solid var(--line)"}">${esc(c.label)}${!c.main && subsDone[c.id] ? " ✓" : ""}</div>`).join("")}</div>` : ""}
       ${appUrl(r) && !AUTO_APP.includes(r) ? `<div class="app-launch"><div class="flex-1"><div class="font-bold">${ROOM_NAMES[r]} 전용 단말기</div><div class="text-sm mute">이 방의 앞 단계는 전용 단말기에서 진행해요. 끝나면 [← 공통 수사 앱으로]를 눌러 돌아오세요.</div></div><button class="btn btn-gold text-lg px-5" data-act="openApp" data-room="${r}">▶ 단말기 열기</button></div>` : ""}
+      ${appUrl(r) && APP_REOPEN.includes(r) ? `<div class="app-re"><span>답이 기억나지 않으면 단말기 화면을 다시 볼 수 있어요</span><button class="btn btn-line" data-act="openApp" data-room="${r}">📄 ${ROOM_SUBJ[r]} 단말기 다시 보기</button></div>` : ""}
       ${probMode ? `<div class="prob-card ${reveals[reveals.length - 1].revealMono ? "mono-r" : ""}"><div class="prob-h"><span class="prob-tag">문제</span>${esc((rc.missions[1] || {}).name || "다음 단계")}</div><div class="prob-sub">아래 자료를 먼저 풀고, 답이 나오면 [답 입력하기]를 누르세요.</div><div class="reveal-b prob-b">${esc(reveals[reveals.length - 1].reveal)}</div><button class="btn btn-gold w-full text-xl mt-4" style="padding:16px 0" data-act="probDone" data-room="${r}">다 풀었어요 · 답 입력하기 ▶</button></div>` : device(active.ui || (!active.main && ROOM_UI[r + "sub"] ? r + "sub" : r), { label: active.label + " 입력", len: active.len, value: val.toUpperCase(), alpha, items: active.items, ph: "코드를 입력하세요" }, { key: "key", back: "back", clear: "clear", submit: "submit", code: active.id, label: "제출", disabled: S.busy, field: r + ":" + active.id })}
-      <div class="rv-row">${rc.note ? `<div class="reveal rv-after"><div class="reveal-h">▣ 수사 안내</div><div class="reveal-b">${esc(rc.note)}</div></div>` : ""}
+      <div class="rv-row">${roomNote(r, rc) ? `<div class="reveal rv-after"><div class="reveal-h">▣ 수사 안내</div><div class="reveal-b">${esc(roomNote(r, rc))}</div></div>` : ""}
       ${probMode ? "" : reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 다음 단계 자료 <span style="opacity:.7">· ${esc(c.label)}을(를) 풀어서 받은 단서</span></div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
     </div>
     <div class="md:col-span-2 space-y-4">
@@ -1533,7 +1538,7 @@ document.addEventListener("click", async e => {
     const now = Date.now(); if (S.dblKey === a && now - (S.dblAt || 0) < 600) { S.dblKey = ""; location.href = a === "goTeacher" ? "teacher.html" : "board.html"; return; }
     S.dblKey = a; S.dblAt = now; return; }
   if (a === "unmute") { const v = document.getElementById("introVid"); if (v) { v.muted = false; v.play().catch(() => {}); } b.remove(); return; }
-  if (a === "title") { const now = Date.now(); S.tap5 = (now - (S.tapAt || 0) < 700) ? (S.tap5 || 0) + 1 : 1; S.tapAt = now; if (S.tap5 >= 5) { S.tap5 = 0; quickReset(); } return; }   // 제목 5번 → 이 태블릿 빠른 초기화
+  if (a === "title") { const now = Date.now(); S.tap5 = (now - (S.tapAt || 0) < 1200) ? (S.tap5 || 0) + 1 : 1; S.tapAt = now; if (S.tap5 >= 5) { S.tap5 = 0; quickReset(); } return; }   // 제목 5번 → 이 태블릿 빠른 초기화
   if (a === "sfx") { SFX.toggle(); return render(); }
   if (a === "pkey") { if ((S.input.pin || "").length < 8) S.input.pin = (S.input.pin || "") + v; const pd = document.getElementById("pdisp"); if (pd) pd.textContent = "●".repeat(S.input.pin.length); return; }
   if (a === "pgo") { if ((await hashCode("pin", S.input.pin)) === PIN_HASH) { location.href = "teacher.html"; } else { S.input.pin = ""; S.drawPin(); document.getElementById("pmsg").textContent = "PIN이 다릅니다"; } return; }
