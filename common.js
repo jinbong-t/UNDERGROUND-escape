@@ -24,7 +24,7 @@ const RN = r => `${ROOM_NAMES[r]}(${ROOM_SUBJ[r]})`;   // 학생 이동 안내�
 
 /* 2) 기본 설정값 (정답 원문 없음, 해시만). 교사 대시보드 [설정]에서 바꿀 수 있습니다. */
 const DEFAULT_CONFIG = {
-  version: 5,
+  version: 6,
   introVideo: "intro.mp4",   // 웹앱과 같은 폴더의 영상 파일 또는 YouTube 링크
   endingVideo: "ending.mp4",
   // 방 안에서 학생이 여는 전용 웹앱 주소 (비워 두면 버튼이 안 보임 · 교사 대시보드 [설정]에서 입력)
@@ -68,15 +68,15 @@ const DEFAULT_CONFIG = {
   },
   finalHash: "145b91a35d4a4bb9325a84f66b9d9408e5c2f6d2331c9feb93a46e59c537094c",
     rotation: (() => {   // 기획서 5-1: 반별 고정 경로, 한 반의 5모둠은 같은 방에서 동시 진행 (1반=A, 2반=B, 3반=C, 4반=D)
-    const R = { 1: [1, 2, 3, 4, 5, 6], 2: [2, 3, 4, 5, 6, 1], 3: [4, 5, 6, 1, 2, 3], 4: [5, 6, 1, 2, 3, 4] };
+    const R = { 1: [6, 2, 1, 4, 5, 3], 2: [2, 3, 4, 5, 6, 1], 3: [3, 5, 6, 1, 4, 2], 4: [1, 6, 5, 2, 3, 4] };   // 12/2 변경: A반 역사 출발 · B반 영어 · C반 과학 · D반 국어
     const r = {}; for (let cl = 1; cl <= 4; cl++) { r[cl] = {}; for (let g = 1; g <= 5; g++) r[cl][g] = R[cl].slice(); } return r; })()
 };
 
 const SUSPECTS = [
   { k: "A", code: "Silent K", role: "교장선생님", h: "176cm", shoe: "정장 구두 260mm", wear: "명품 가죽 서류 가방", drink: "블랙커피 (카페인 40mg, 당 0g)", pen: "블루블랙 만년필", map: "모름", motive: "학교 운영 자금의 부족을 메워야 하는 사정", locker: "4102" },
-  { k: "B", code: "Static S", role: "과학 선생님", h: "180cm", shoe: "안전화 270mm", wear: "라텍스 장갑", drink: "에너지음료 (카페인 32mg, 당 11g)", pen: "검정 볼펜", map: "모름", motive: "서고 지하 환경과 자료를 직접 조사하려는 관심", locker: "5870" },
+  { k: "B", code: "Static S", role: "과학 선생님", h: "180cm", shoe: "안전화 270mm", wear: "라텍스 장갑", drink: "에너지음료 (카페인 32mg, 당 11g)", pen: "검정 볼펜", map: "모름", motive: "서고 지하 환경을 직접 조사하려는 관심", locker: "5870" },
   { k: "C", code: "Iron J", role: "관리실 주무관님", h: "175cm", shoe: "작업화 270mm", wear: "면목장갑", drink: "둥글레차 (카페인 0, 당 0)", pen: "연필", map: "숙지", motive: "야간 순찰 중 이상 징후를 확인하려는 목적", locker: "2391" },
-  { k: "D", code: "Phantom P", role: "행정실장님", h: "171cm", shoe: "단화 255mm", wear: "맨손", drink: "믹스커피 (카페인 40mg, 당 6g)", pen: "파란 수성펜", map: "모름", motive: "서고 기록과 회계 기록을 대조해 장부를 공개하려는 목적", locker: "6648" },
+  { k: "D", code: "Phantom P", role: "행정실장님", h: "171cm", shoe: "단화 255mm", wear: "맨손 · 가죽 장부 커버", drink: "아메리카노 (카페인 40mg, 당 0g)", pen: "파란 수성펜", map: "모름", motive: "서고 기록과 회계 기록을 대조해 장부를 공개하려는 목적", locker: "6648" },
   { k: "E", code: "Mirage X", role: "공사 현장소장님", h: "178cm", shoe: "작업화 270mm", wear: "빨간 코팅 목장갑 · 빈티지 갈색 가죽 자켓", drink: "이온음료 (카페인 0, 당 6g)", pen: "빨간 유성 매직", map: "숙지", motive: "공사 자금 부족을 해결해야 하는 사정", locker: "7305" },
   { k: "F", code: "Lunar L", role: "국어 선생님", h: "175cm", shoe: "스니커즈 265mm", wear: "양가죽 장갑", drink: "녹차 (카페인 12mg, 당 0)", pen: "버건디 수성 만년필", map: "모름", motive: "개인적인 금전 사정으로 큰돈이 필요한 상황", locker: "8267" }
 ];

@@ -285,6 +285,21 @@
   .sus-box{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#0d0a07;border:2px solid var(--gold)}
   .sus-ico{font-size:28px}.sus-in{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--ink);font-size:26px;font-weight:700}
   .sus-in::placeholder{color:#5d5246;font-weight:400}
+  .disp-rel{position:relative}
+  .eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);font-size:20px;line-height:1;z-index:2}
+  .dev-pad.skin-vault .seg{padding-right:52px}
+  .fin-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}.fin-left{font-size:18px}
+  .fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media (orientation:portrait){.fin-grid{grid-template-columns:1fr}}
+  .fin-h{font-weight:800;font-size:17px;margin-bottom:8px}.fin-h .mute{font-weight:400;font-size:13px}
+  .sus-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sp-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#120d09;color:var(--ink);transition:transform .08s}
+  .sp-card img{width:64px;height:64px;object-fit:cover;border-radius:10px;filter:grayscale(.3)}
+  .sp-card b{font-size:18px;line-height:1.1}.sp-card span{font-size:12px;color:var(--mute)}
+  .sp-card.on{border-color:var(--red);background:#2a0f0b;box-shadow:0 0 0 2px rgba(200,70,58,.35)}.sp-card.on img{filter:none}.sp-card.on span{color:#f0a097}
+  .sp-card:active{transform:scale(.97)}
+  .fin-sel{margin-top:8px;font-size:15px}
+  .fin-wrap .dev.dev-door{display:block;padding:14px 16px 16px 26px}.fin-wrap .dev-door .lk-louver{display:none}.fin-wrap .dev-door .dl-panel{margin-top:10px}
   /* 금고(교사) */
   .skin-vault{background:linear-gradient(145deg,#4a4d52,#2b2d31 45%,#1d1e21);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 30px rgba(0,0,0,.6)}
   .skin-vault::before{content:"";position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -1046,13 +1061,14 @@ function device(key, kp, act) {
   S.kp = kp; S.kpField = act.field || "";
   if (u.style === "switch" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
   const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : (u.style === "order" || u.style === "years") ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "door" ? `<span class="dg-ic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></span><span class="dg-t">OPEN<small>열림 · 체포!</small></span>` : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 열기" : act.label;
+  const eyeBtn = key === "teacher" ? `<button class="eye-btn" data-act="eye" title="숫자 확인">${S.eyeUntil > Date.now() ? "🙈" : "👁"}</button>` : "";
   return `<div class="dev dev-${u.style}${u.style === "years" ? " dev-order" : ""} skin-${u.skin || "none"}">
     ${u.style === "wood" ? `<i class="brass b1"></i><i class="brass b2"></i><i class="brass b3"></i><i class="brass b4"></i>` : ""}
     ${u.style === "door" ? `<i class="lk-hinge h1"></i><i class="lk-hinge h2"></i><i class="lk-handle"></i>` : ""}${u.style === "pad" || u.style === "dial" ? `<i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>` : ""}
     <div class="dev-l"><div class="dev-head"><span class="led"></span><span class="dev-name">${u.name}</span>${act.extraHead || ""}<span class="dev-code">${u.code}</span></div>
     ${u.style === "door" ? `<div class="lk-louver"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lk-plate">LOCKER <b>No. ? ? ? ?</b></div>` : ""}
     ${["pad", "dial", "wood", "switch", "order", "years", "door"].includes(u.style) ? `<div class="dev-label">${esc(kp.label)}${kp.len ? ` · ${kp.len}자리` : ""}</div>` : ""}
-    <div id="disp" class="disp-wrap">${dispHTML(kp.value, kp)}</div>
+    <div class="disp-rel"><div id="disp" class="disp-wrap">${dispHTML(kp.value, kp)}</div>${eyeBtn}</div>
     <div id="cmsg" class="cmsg">${act.msg != null ? act.msg : S.msg}</div></div>
     <div class="dev-r">${keysHTML(kp, act)}
     <button class="btn ${act.red ? "btn-red" : "btn-gold"} dev-go w-full text-xl mt-3" data-act="${act.submit}" ${act.code ? `data-code="${act.code}"` : ""} ${act.disabled ? "disabled" : ""}>${submitLbl}</button></div>
@@ -1267,12 +1283,11 @@ function renderFinal() {
         <div class="eyebrow mb-1">Final Mission</div>
         <h2 class="caption text-3xl mb-4">체포 영장 작성</h2>
         <ol class="space-y-3 text-lg">
-          <li>1. 극비 파일로 <b class="gold">범인의 사물함 번호</b>를 찾으세요.</li>
-          <li>2. 증거 3개 이상으로 <b>체포 영장</b>을 작성하세요.</li>
-          <li>3. 영장과 수사 수첩을 <b>마지막 방 선생님</b>께 제출하세요.</li>
-          <li>4. 선생님이 확인 코드를 입력하면 최종 코드 입력창이 열립니다.</li>
+          <li>1. 증거 3개 이상으로 <b>체포 영장</b>을 쓰고, 영장과 수사 수첩을 <b>마지막 방 선생님</b>께 함께 제출하세요.</li>
+          <li>2. 선생님이 영장을 확인하고 도장을 찍은 뒤 <b>교사 확인 코드</b>를 입력합니다.</li>
+          <li>3. 확인 코드가 맞으면 <b class="gold">사물함 번호(4자리)</b> 입력창이 열리고, 사물함이 열리면 <b class="gold">범인의 이름이나 코드명</b>을 씁니다.</li>
         </ol>
-        <p class="mt-5" style="color:#f0b4ac">최종 코드 입력 기회는 딱 2번!</p>
+        <p class="mt-5" style="color:#f0b4ac">사물함 번호 입력 기회는 딱 2번! <span class="mute">(범인 이름은 몇 번이든 다시 쓸 수 있어요)</span></p>
       </div>
       <div class="panel p-6">
         <p class="mute text-sm mb-3">선생님만 입력합니다.</p>
@@ -1289,8 +1304,8 @@ function renderFinal() {
     <div class="panel p-6 sm:p-8 max-w-2xl mx-auto sus-step">
       <div class="eyebrow mb-1">Final · Step 2</div>
       <h2 class="caption text-3xl mb-2">사물함이 열렸다! 주인은 누구인가?</h2>
-      <p class="mb-1">${v ? `사물함 <b class="gold">${esc(v)}</b>의` : "열린 사물함의"} 주인 = 그림자 도둑입니다. 용의자 DB에서 찾아 <b class="gold">이름(직함) 또는 코드명</b>을 입력하세요.</p>
-      <p class="mute text-sm mb-4">예) ○○ 선생님 · 코드명 영어 이름 &nbsp;|&nbsp; 남은 기회 <b class="gold">${left}</b>번 (사물함 번호와 합쳐서 2번)</p>
+      <p class="mb-1">${v ? `사물함 <b class="gold">${esc(v)}</b>의` : "열린 사물함의"} 주인 = 그림자 도둑입니다. 용의자 DB에서 찾아 <b class="gold">직함 · 코드명 · 애칭</b> 중 아무거나 입력하세요.</p>
+      <p class="mute text-sm mb-4">예) ○○ 선생님 · 영어 코드명 · 애칭 &nbsp;|&nbsp; 이름은 몇 번이든 다시 쓸 수 있어요</p>
       <div class="sus-box"><div class="sus-ico">🔍</div><input id="susIn" class="sus-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="범인의 이름 또는 코드명" value="${esc(S.input.sus || "")}"></div>
       <div id="cmsg" class="cmsg">${S.msg || ""}</div>
       <div class="flex gap-3 mt-2"><button class="btn btn-line text-lg px-5" data-act="suspects">용의자 DB 보기</button><button class="btn btn-red flex-1 text-xl" data-act="finalSus" ${S.busy ? "disabled" : ""}>🚨 범인 지목 · 체포!</button></div>
@@ -1451,17 +1466,10 @@ async function tryFinalSus() {
   const raw = (S.input.sus || "").replace(/[·.,]/g, "").trim(); if (!raw || S.busy) return;
   S.busy = true; S.anim = true;
   const ok = SUSPECT_HASHES.includes(await hashCode("suspect", raw));
-  const p = await DB.tx("teams/" + S.teamId, cur => {
-    if (!cur.finalLocker || cur.finalResult || (cur.finalTries || 0) >= 2) return null;
-    if (ok) return { finalResult: "success", finalAt: DB.TS };
-    const tries = (cur.finalTries || 0) + 1;
-    return { finalTries: tries, finalResult: tries >= 2 ? "fail" : "", finalAt: DB.TS };
-  });
-  if (p && !ok) await DB.add(`teams/${S.teamId}/events`, { teamId: S.teamId, type: "wrong", room: "final", main: true, at: DB.TS });
+  const p = ok ? await DB.tx("teams/" + S.teamId, cur => (!cur.finalLocker || cur.finalResult) ? null : { finalResult: "success", finalAt: DB.TS }) : null;   // 이름은 횟수 제한·감점 없음
   let close = null;
   if (ok) { S.justFinished = true; S.input.sus = ""; close = await arrestShow(); }
-  else if (p && p.finalResult === "fail") { S.justFinished = true; close = await escapeShow(); }
-  else { SFX.wrong(); await fx("bad", "WRONG SUSPECT", "마지막 기회가 남았습니다", 1100); S.input.sus = ""; S.msg = `<span style="color:var(--red)">사물함 주인이 아닙니다. 마지막 기회입니다! (-2점)</span>`; }
+  else { SFX.wrong(); await fx("bad", "WRONG SUSPECT", "사물함 주인이 아닙니다", 1000); S.input.sus = ""; S.msg = `<span style="color:var(--red)">사물함 주인이 아니에요. 용의자 DB를 다시 보고 이름이나 코드명을 써 보세요.</span>`; }
   S.anim = false; S.busy = false; render();
   if (close) close();
 }
