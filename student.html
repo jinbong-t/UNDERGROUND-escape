@@ -612,6 +612,7 @@
   .wheel .n.side{font-size:17px;opacity:.38;height:20px}
   .wheel .n.cur{font-size:38px;height:56px;display:flex;align-items:center;text-shadow:0 1px 0 rgba(255,255,255,.45)}
   .wheels.ok .wheel .n.cur{color:#1d6b33}
+  .hint-b{white-space:nowrap;padding-left:4px!important;padding-right:4px!important;min-width:0;letter-spacing:-.02em}
   .dial-hint{text-align:center;font-size:12px;opacity:.6;margin-top:6px}
   /* 장치(키패드) */
   .device{--ac:#d9a441;background:linear-gradient(180deg,#2a2119,#1a140f);border:1px solid #4a3a2a;border-radius:14px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,230,190,.06),0 10px 24px rgba(0,0,0,.45)}
@@ -1098,6 +1099,14 @@ function openRoomApp(r, atStart) {
   tickApp(); S.appTick = setInterval(tickApp, 1000);
 }
 function closeRoomApp() { const o = document.getElementById("appov"); if (o) o.remove(); document.body.style.overflow = ""; if (S.appTick) { clearInterval(S.appTick); S.appTick = null; } }
+window.addEventListener("message", e => {   // 가정실 단말기(CSI)에서 연 힌트·오답을 공통 앱 점수에 반영
+  const d = e.data || {}; if (d.ug !== "hint" && d.ug !== "wrong") return;
+  const f = document.querySelector("#appov iframe"); if (!f || e.source !== f.contentWindow) return;
+  const r = curRoom(); if (r !== 5 || !S.teamId) return;
+  const step = Math.max(0, Math.min(2, parseInt(d.step, 10) || 0));
+  if (d.ug === "hint") { const l = d.level === 2 ? 2 : 1; DB.create(`teams/${S.teamId}/events/hint_${r}_c${step}_${l}`, { teamId: S.teamId, type: "hint", room: r, mission: "c" + step, level: l, src: "csi", at: DB.TS }).catch(() => {}); }
+  else DB.add(`teams/${S.teamId}/events`, { teamId: S.teamId, type: "wrong", room: r, code: "csi" + step, main: true, src: "csi", at: DB.TS }).catch(() => {});
+});
 window.addEventListener("message", e => { if (e.data && e.data.ug === "close") { try { (S.appDismissed = S.appDismissed || {})[curRoom()] = true; } catch (x) {} closeRoomApp(); } });   // 전용 앱의 '공통 앱으로 이동' 버튼
 function renderRoomPlay(r, rs) {
   if (AUTO_APP.includes(r) && appUrl(r) && !(S.appDismissed || {})[r] && !document.getElementById("appov")) openRoomApp(r);   // 국어·가정: 정답 칸보다 전용 앱이 먼저 보이게
@@ -1110,7 +1119,7 @@ function renderRoomPlay(r, rs) {
   const alpha = active.alpha != null ? !!active.alpha : rc.keypad === "alpha";
   const reveals = codes.filter(c => !c.main && subsDone[c.id] && c.reveal);
   const probMode = PROBLEM_FIRST.includes(r) && active.main && reveals.length && !((S.probSeen || {})[r]);   // 기술: 답 입력 전에 문제부터
-  const hintCap = S.events.filter(e => e.type === "hint" && e.room === r).length >= HINT_MAX;
+  const hintCap = appHintsUsed(r) >= hintMax(r);
   const noHints = r === 1 || !(rc.missions || []).some(m => m.h1 || m.h2);   // 국어(사건 진술 모순 분석실)는 힌트 없음
   const opened = (m, l) => S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
   $app.innerHTML = `<div class="fade">${header(`<span class="mute">ROUND ${S.team.roundIdx + 1}/6</span>`)}
@@ -1125,17 +1134,17 @@ function renderRoomPlay(r, rs) {
       ${appUrl(r) && APP_REOPEN.includes(r) ? `<div class="app-re"><span>답이 기억나지 않으면 단말기 화면을 다시 볼 수 있어요</span><button class="btn btn-line" data-act="openApp" data-room="${r}">📄 ${ROOM_SUBJ[r]} 단말기 다시 보기</button></div>` : ""}
       ${probMode ? `<div class="prob-card ${reveals[reveals.length - 1].revealMono ? "mono-r" : ""}"><div class="prob-h"><span class="prob-tag">문제</span>${esc((rc.missions[1] || {}).name || "다음 단계")}</div><div class="prob-sub">아래 자료를 먼저 풀고, 답이 나오면 [답 입력하기]를 누르세요.</div><div class="reveal-b prob-b">${esc(reveals[reveals.length - 1].reveal)}</div><button class="btn btn-gold w-full text-xl mt-4" style="padding:16px 0" data-act="probDone" data-room="${r}">다 풀었어요 · 답 입력하기 ▶</button></div>` : device(active.ui || (!active.main && ROOM_UI[r + "sub"] ? r + "sub" : r), { label: active.label + " 입력", len: active.len, value: val.toUpperCase(), alpha, items: active.items, ph: "코드를 입력하세요" }, { key: "key", back: "back", clear: "clear", submit: "submit", code: active.id, label: "제출", disabled: S.busy, field: r + ":" + active.id })}
       <div class="rv-row">${roomNote(r, rc) ? `<div class="reveal rv-after"><div class="reveal-h">▣ 수사 안내</div><div class="reveal-b">${esc(roomNote(r, rc))}</div></div>` : ""}
-      ${probMode ? "" : reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 다음 단계 자료 <span style="opacity:.7">· ${esc(c.label)}을(를) 풀어서 받은 단서</span></div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
+      ${probMode || NO_REVEAL.includes(r) ? "" : reveals.map(c => `<div class="reveal rv-after ${c.revealMono ? "mono-r" : ""}"><div class="reveal-h">▣ 다음 단계 자료 <span style="opacity:.7">· ${esc(c.label)}을(를) 풀어서 받은 단서</span></div><div class="reveal-b">${esc(c.reveal)}</div></div>`).join("")}</div>
     </div>
     <div class="md:col-span-2 space-y-4">
       ${noHints ? `<div class="panel p-5"><div class="font-bold mb-2">수사 본부 통신</div><p class="text-sm mute leading-relaxed">이 방은 <b class="gold">힌트가 없습니다.</b> 모둠원과 함께 활동지의 단서를 끝까지 추리하세요.${rc.wrongLock ? `<br>오답을 입력하면 <b style="color:var(--red)">${rc.wrongLock}초 동안</b> 입력할 수 없어요.` : ""}</p></div>` : `<div class="panel p-5">
-        <div class="flex items-center justify-between mb-3"><div class="font-bold">수사 본부 통신 <span class="mute text-sm">(힌트)</span></div><div class="text-xs mute text-right" style="white-space:nowrap">남은 힌트 <b class="gold">${Math.max(0, HINT_MAX - S.events.filter(e => e.type === "hint" && e.room === r).length)}/${HINT_MAX}</b><br>1단계 -5 · 2단계 -10</div></div>
+        <div class="flex items-center justify-between mb-3"><div class="font-bold">수사 본부 통신 <span class="mute text-sm">(힌트)</span></div><div class="text-xs mute text-right" style="white-space:nowrap">${HINT_FREE.includes(r) ? `힌트 <b class="gold">제한 없음</b>` : `남은 힌트 <b class="gold">${Math.max(0, HINT_MAX - appHintsUsed(r))}/${HINT_MAX}</b>`}<br>1단계 -5 · 2단계 -10</div></div>
         <div class="space-y-3">${(rc.missions || []).map((m, i) => {
           const o1 = opened(i, 1), o2 = opened(i, 2);
           return `<div class="rounded-xl p-3" style="background:#241b13">
             <div class="text-sm font-semibold mb-2">${esc(m.name)}</div>
-            <div class="flex gap-2"><button class="btn btn-line flex-1 py-2 text-sm" data-act="hint" data-m="${i}" data-l="1" ${m.h1 && (o1 || !hintCap) ? "" : "disabled"}>${o1 ? "1단계 다시 보기" : "1단계 힌트"}</button>
-            <button class="btn btn-line flex-1 py-2 text-sm" data-act="hint" data-m="${i}" data-l="2" ${m.h2 && o1 && (o2 || !hintCap) ? "" : "disabled"}>${o2 ? "2단계 다시 보기" : "2단계 힌트"}</button></div></div>`;
+            <div class="flex gap-2"><button class="btn btn-line flex-1 py-2 text-sm hint-b" data-act="hint" data-m="${i}" data-l="1" ${m.h1 && (o1 || !hintCap) ? "" : "disabled"}>${o1 ? "1단계 다시 보기" : "1단계 힌트"}</button>
+            <button class="btn btn-line flex-1 py-2 text-sm hint-b" data-act="hint" data-m="${i}" data-l="2" ${m.h2 && o1 && (o2 || !hintCap) ? "" : "disabled"}>${o2 ? "2단계 다시 보기" : "2단계 힌트"}</button></div></div>`;
         }).join("")}</div>
       </div>`}
       <div class="panel p-4 flex items-center justify-between"><div class="text-sm mute">이 방 점수 <b class="gold text-lg">${Math.max(50, 100 - Math.min(2 * sc.wrong, 20) - 5 * sc.h1 - 10 * sc.h2)}</b>점 · 오답 ${sc.wrong} · 힌트 ${sc.h1 + sc.h2}</div><button class="btn btn-line py-2 text-sm" data-act="suspects">용의자 DB</button></div>
@@ -1226,6 +1235,10 @@ function showStepPopup(pp) {   // 다음 단계가 실물 자물쇠일 때 크�
   document.body.appendChild(box); try { SFX.stamp(); } catch (e) {}
 }
 const HINT_MAX = 2;
+const HINT_FREE = [1, 2, 3, 4, 5, 6];   // 모든 방: 단계마다 1단계·2단계 힌트를 횟수 제한 없이 열 수 있음 (2단계는 1단계를 연 뒤 · 감점은 그대로)
+const NO_REVEAL = [6];   // 역사: 아래 [다음 단계 자료] 상자를 보여 주지 않음
+const hintMax = r => HINT_FREE.includes(r) ? Infinity : HINT_MAX;
+const appHintsUsed = r => S.events.filter(e => e.type === "hint" && e.room === r && typeof e.mission === "number").length;   // 가정실 단말기(CSI)에서 연 힌트는 감점만 되고 공통 앱 힌트 횟수(최대 2)에는 넣지 않음
 function openHint(m, l, justOpened) {
   const r = curRoom(), mis = S.config.rooms[r].missions[m];
   const already = justOpened || S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);   // 방금 [열기]를 눌렀으면 바로 보여 줌 (서버 반영 전 확인창이 또 뜨던 문제)
@@ -1239,8 +1252,8 @@ function openHint(m, l, justOpened) {
     setTimeout(step, 380);
   };
   if (already) return show();
-  const used = S.events.filter(e => e.type === "hint" && e.room === r).length;   // 방 전체 힌트는 최대 2회
-  if (used >= HINT_MAX) { S.msg = `<span style="color:var(--red)">이 방의 힌트는 최대 ${HINT_MAX}번까지 쓸 수 있어요. 이미 연 힌트는 다시 볼 수 있어요.</span>`; return render(); }
+  const used = appHintsUsed(r);   // 방 전체 힌트는 최대 2회
+  if (used >= hintMax(r)) { S.msg = `<span style="color:var(--red)">이 방의 힌트는 최대 ${HINT_MAX}번까지 쓸 수 있어요. 이미 연 힌트는 다시 볼 수 있어요.</span>`; return render(); }
   $modal.innerHTML = `<div class="modal"><div class="panel p-6 max-w-md w-full fade">
     <div class="serif text-xl font-bold mb-2">${l}단계 힌트를 열까요?</div><p class="mute mb-6">이 방 점수에서 <b style="color:var(--red)">-${l === 1 ? 5 : 10}점</b> 감점됩니다. 한 번 연 힌트는 다시 봐도 감점되지 않아요.</p>
     <div class="flex gap-2"><button class="btn btn-line flex-1" data-act="closeModal">취소</button><button class="btn btn-gold flex-1" data-act="hintYes" data-m="${m}" data-l="${l}">열기</button></div></div></div>`;

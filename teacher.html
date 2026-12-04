@@ -93,7 +93,7 @@ function render() {
         <td><span style="color:${fc}" class="text-sm font-semibold">${fs}</span></td>
         <td><button class="btn btn-line text-xs" data-act="manage" data-id="${t.id}">관리</button></td></tr>`; }).join("") || `<tr><td colspan="10" class="mute text-center py-8">등록된 모둠이 없습니다.</td></tr>`}</tbody></table></div>
     <div class="mt-4 panel p-4"><div class="flex flex-wrap items-center gap-2"><b class="gold mr-2">교실 현황판 원격 조정</b>
-      ${[["standby", "대기"], ["intro", "오프닝 영상"], ["status", "현황판"], ["notice", "공지"], ["rank", "순위 발표"], ["ending", "엔딩"]].map(([k, l]) => `<button class="btn btn-line" style="padding:8px 12px" data-act="board" data-v="${k}">${l}</button>`).join("")}
+      ${[["standby", "대기"], ["intro", "오프닝 영상"], ["status", "현황판"], ["notice", "공지"], ["rank", "순위 발표"]].map(([k, l]) => `<button class="btn ${T.boardMode === k ? "btn-gold" : "btn-line"} bm-b" style="padding:8px 12px" data-act="board" data-v="${k}">${T.boardMode === k ? "✓ " : ""}${l}</button>`).join("")}
       <input id="bnotice" class="flex-1" style="min-width:180px" placeholder="공지 문구 (공지 버튼과 함께 전송)">
       <a class="btn btn-line" style="padding:8px 12px" href="board.html" target="_blank">현황판 열기 ↗</a></div>
       <div class="text-xs mute mt-2">교실 TV/전자칠판에서 board.html을 열어 두면, 여기서 누른 화면으로 바로 바뀝니다. (위에서 고른 반이 현황판에 표시됩니다)</div></div>
@@ -325,7 +325,7 @@ document.addEventListener("click", async e => {
   if (a === "reset") return resetTeam(id);
   if (a === "pushNext") return pushNext(id);
   if (a === "toHome") return toHome(id);
-  if (a === "board") { const n = document.getElementById("bnotice"); await DB.set("board/main", { mode: b.dataset.v, cls: T.cls || 0, ...(n && n.value.trim() ? { notice: n.value.trim() } : {}), at: DB.now() }, true); b.textContent = "✓ " + b.textContent.replace(/^✓ /, ""); return; }
+  if (a === "board") { const n = document.getElementById("bnotice"); await DB.set("board/main", { mode: b.dataset.v, cls: T.cls || 0, ...(n && n.value.trim() ? { notice: n.value.trim() } : {}), at: DB.now() }, true); T.boardMode = b.dataset.v; document.querySelectorAll(".bm-b").forEach(x => { const on = x === b; x.classList.toggle("btn-gold", on); x.classList.toggle("btn-line", !on); x.textContent = (on ? "✓ " : "") + x.textContent.replace(/^✓ /, ""); }); return; }
   if (a === "ending") return ending();
   if (a === "endFs") { const el = document.getElementById("endOv"); if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); return; }
   if (a === "intro") return intro();

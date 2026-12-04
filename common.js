@@ -57,14 +57,14 @@ const DEFAULT_CONFIG = {
            { name: "단계 3 · 침입자가 마신 음료", h1: "영양정보의 기준(100mL당, 1캔당, 1회 제공량당, 총 내용량당)을 먼저 보세요. 모두 1mL당으로 바꿔야 비교할 수 있어요.", h2: "당류 0g이면서 1mL당 카페인이 0.15mg보다 적은 표본은 2개예요. 두 카드 로고 글자에서 색이 살짝 다른 선만 이어 보세요." }] },
     6: { keypad: "num", codes: [
            { id: "years", label: "사건 연도 배열", main: false, len: 20, ui: "6years",
-             hash: "cac3b28af225a599c556ab34112f68445a650b17d44618d5fb041feda393318e", okMsg: "연혁표 복원 완료! 금고통 비밀번호 규칙이 화면에 나타났습니다.",
+             hash: "cac3b28af225a599c556ab34112f68445a650b17d44618d5fb041feda393318e", okMsg: "연혁표 복원 완료! 수사 기록지의 규칙대로 금고통 비밀번호를 구하세요.",
              reveal: "복원된 연혁표 하단에 희미한 글씨가 떠오른다.\n「이웃한 두 연도의 차이를 구하고, 각 차이의 일의 자리 숫자를 차례로 이어라. 그것이 금고통 비밀번호다.」\n금고통을 연 비밀번호를 이 단말기에도 입력하라." },
            { id: "box", label: "금고통 비밀번호", main: false, len: 4, ui: "6sub", hash: "f5cfc511c9a1f987f7aab9e533de993213318e32fb9611e9c05b73a9cbd2abf3", okMsg: "금고통이 열렸다! 안에서 한자 카드가 나왔습니다.",
              reveal: "금고통 속 한자 카드 — 信 · 義 · 敬 · 愛 (신·의·경·애)\n카드 뒷면: 각 글자의 획수와 각 글자 순서를 더하세요. 그리고 더한 숫자의 일의 자리가 비밀번호입니다." },
-           { id: "main", label: "최종 코드", main: true, len: 4, hash: "74ad1dcb1dbb05a78f11fa7b6bc296a53b4b323cdca58822ca4f72f94e5770d7" }],
+           { id: "main", label: "최종 코드", main: true, len: 4, hash: "7efd24f0eda67c5d283c11e039b3c8aa0efba571b251095ec6f479756b3a5e76" }],
          missions: [
            { name: "단계 1 · 뒤섞인 시간의 기록, 100년사 복원", h1: "한 가지 자료만으로 판단하지 마세요. 같은 구역에 놓인 기록들을 서로 비교해 보세요.", h2: "졸업 연도에서 수업 연한을 빼면 학교 설립 연도를 알 수 있어요. 나머지 기록은 광복(1945), 한국전쟁(1950), 4·19 혁명(1960), 서울 올림픽과 관련되어 있어요. 올림픽은 4년마다 개최해요. 바르셀로나 올림픽 연도와 비교하세요." },
-           { name: "단계 2 · 글자에 봉인된 비밀", h1: "교실 벽면을 살펴보세요. 신(9획)입니다. 신은 첫 번째 자리의 글자이기 때문에 9+1을 하면 됩니다.", h2: "(신) 9획, (의) 13획, (경) 13획, (애) 13획입니다." }] }
+           { name: "단계 2 · 글자에 봉인된 비밀", h1: "교실 벽면을 살펴보세요. 신(9획)입니다.", h2: "(신) 9획, (의) 13획, (경) 13획, (애) 13획입니다." }] }
   },
   finalHash: "145b91a35d4a4bb9325a84f66b9d9408e5c2f6d2331c9feb93a46e59c537094c",
     rotation: (() => {   // 기획서 5-1: 반별 고정 경로, 한 반의 5모둠은 같은 방에서 동시 진행 (1반=A, 2반=B, 3반=C, 4반=D)
@@ -103,6 +103,11 @@ function mergeConfig(c) {
   if (!String(out.introVideo || "").trim()) out.introVideo = DEFAULT_CONFIG.introVideo;
   if (!String(out.endingVideo || "").trim()) out.endingVideo = DEFAULT_CONFIG.endingVideo;
   for (let r = 1; r <= 6; r++) if (out["app" + r] == null || (old && !String(out["app" + r]).trim())) out["app" + r] = DEFAULT_CONFIG["app" + r];
+  if (!old && out.rooms && out.rooms[6]) for (const cd of out.rooms[6].codes || []) if (cd.main && cd.hash === "74ad1dcb1dbb05a78f11fa7b6bc296a53b4b323cdca58822ca4f72f94e5770d7") cd.hash = "7efd24f0eda67c5d283c11e039b3c8aa0efba571b251095ec6f479756b3a5e76";   // 역사실 최종 코드 0567 → 9333 (선생님이 고친 힌트·다른 설정은 그대로 둠)
+  if (!old && out.rooms && out.rooms[6]) {   // 역사실 최종 활동지(12/4) 반영 — 기본 문구 그대로일 때만 바꿈
+    for (const cd of out.rooms[6].codes || []) if (cd.okMsg === "연혁표 복원 완료! 금고통 비밀번호 규칙이 화면에 나타났습니다.") cd.okMsg = "연혁표 복원 완료! 수사 기록지의 규칙대로 금고통 비밀번호를 구하세요.";
+    for (const m of out.rooms[6].missions || []) if (m.h1 === "교실 벽면을 살펴보세요. 신(9획)입니다. 신은 첫 번째 자리의 글자이기 때문에 9+1을 하면 됩니다.") m.h1 = "교실 벽면을 살펴보세요. 신(9획)입니다.";
+  }
   if (old) { out.rooms = JSON.parse(JSON.stringify(DEFAULT_CONFIG.rooms)); out.finalHash = DEFAULT_CONFIG.finalHash; out.rotation = JSON.parse(JSON.stringify(DEFAULT_CONFIG.rotation)); out.version = DEFAULT_CONFIG.version; }
   return out;
 }
