@@ -54,12 +54,12 @@ const DEFAULT_CONFIG = {
     5: { keypad: "num", codes: [{ id: "main", label: "최종 코드", main: true, len: 4, hash: "dba27064f1e5e0bf0c317668f70afd0acba333d089eaabd64b3a50ffeeeccd88" }],
          note: "단계 1(얼룩)·단계 2(보존함)는 가정실 단말기에서 풀었어요. 이 화면에는 단계 3 · 침입자가 마신 음료의 최종 코드(4자리)만 입력하세요.",
          missions: [
-           { name: "단계 3 · 침입자가 마신 음료", h1: "영양정보의 기준(100mL당, 1캔당, 1회 제공량당, 총 내용량당)을 먼저 보세요. 모두 1mL당으로 바꿔야 비교할 수 있어요.", h2: "당류 0g이면서 1mL당 카페인이 0.15mg보다 적은 표본은 2개예요. 두 카드 로고 글자에서 색이 살짝 다른 선만 이어 보세요." }] },
+           { name: "단계 3 · 침입자가 마신 음료", h1: "두 조건을 모두 통과하는 표본은 2개예요. 통과한 카드에는 숨은 숫자(2자리)가 있으니 카드를 자세히 살펴보세요.", h2: "통과한 두 카드의 로고 글자에서 색이 살짝 다른 선만 이어 보세요. 카드 번호가 작은 표본의 숫자를 앞에, 큰 표본의 숫자를 뒤에 붙이면 4자리예요. 예) ②번 카드 숫자 + ⑤번 카드 숫자" }] },
     6: { keypad: "num", codes: [
            { id: "years", label: "사건 연도 배열", main: false, len: 20, ui: "6years",
              hash: "cac3b28af225a599c556ab34112f68445a650b17d44618d5fb041feda393318e", okMsg: "연혁표 복원 완료! 수사 기록지의 규칙대로 금고통 비밀번호를 구하세요.",
              reveal: "복원된 연혁표 하단에 희미한 글씨가 떠오른다.\n「이웃한 두 연도의 차이를 구하고, 각 차이의 일의 자리 숫자를 차례로 이어라. 그것이 금고통 비밀번호다.」\n금고통을 연 비밀번호를 이 단말기에도 입력하라." },
-           { id: "box", label: "금고통 비밀번호", main: false, len: 4, ui: "6sub", hash: "f5cfc511c9a1f987f7aab9e533de993213318e32fb9611e9c05b73a9cbd2abf3", okMsg: "금고통이 열렸다! 안에서 한자 카드가 나왔습니다.",
+           { id: "box", label: "금고통 비밀번호", main: false, len: 4, ui: "6sub", hash: "f9751ae6c7502261eeae96e7b5b142951296dcea86cafc11cf22a13cb6d9d807", okMsg: "금고통이 열렸다! 안에서 한자 카드가 나왔습니다.",
              reveal: "금고통 속 한자 카드 — 信 · 義 · 敬 · 愛 (신·의·경·애)\n카드 뒷면: 각 글자의 획수와 각 글자 순서를 더하세요. 그리고 더한 숫자의 일의 자리가 비밀번호입니다." },
            { id: "main", label: "최종 코드", main: true, len: 4, hash: "7efd24f0eda67c5d283c11e039b3c8aa0efba571b251095ec6f479756b3a5e76" }],
          missions: [
@@ -68,7 +68,7 @@ const DEFAULT_CONFIG = {
   },
   finalHash: "145b91a35d4a4bb9325a84f66b9d9408e5c2f6d2331c9feb93a46e59c537094c",
     rotation: (() => {   // 기획서 5-1: 반별 고정 경로, 한 반의 5모둠은 같은 방에서 동시 진행 (1반=A, 2반=B, 3반=C, 4반=D)
-    const R = { 1: [6, 2, 1, 4, 5, 3], 2: [2, 3, 4, 5, 6, 1], 3: [3, 5, 6, 1, 4, 2], 4: [1, 6, 5, 2, 3, 4] };   // 12/2 변경: A반 역사 출발 · B반 영어 · C반 과학 · D반 국어
+    const R = { 1: [6, 5, 4, 3, 1, 2], 2: [2, 6, 5, 4, 3, 1], 3: [3, 1, 2, 6, 5, 4], 4: [1, 2, 6, 5, 4, 3] };   // 12/5 최신 동선(시계 방향 역사→가정→기술→과학→국어→영어): A반 역사 · B반 영어 · C반 과학 · D반 국어 출발
     const r = {}; for (let cl = 1; cl <= 4; cl++) { r[cl] = {}; for (let g = 1; g <= 5; g++) r[cl][g] = R[cl].slice(); } return r; })()
 };
 
@@ -103,7 +103,14 @@ function mergeConfig(c) {
   if (!String(out.introVideo || "").trim()) out.introVideo = DEFAULT_CONFIG.introVideo;
   if (!String(out.endingVideo || "").trim()) out.endingVideo = DEFAULT_CONFIG.endingVideo;
   for (let r = 1; r <= 6; r++) if (out["app" + r] == null || (old && !String(out["app" + r]).trim())) out["app" + r] = DEFAULT_CONFIG["app" + r];
+  if (!old && out.rooms && out.rooms[6]) for (const cd of out.rooms[6].codes || []) if (cd.id === "box" && cd.hash === "f5cfc511c9a1f987f7aab9e533de993213318e32fb9611e9c05b73a9cbd2abf3") cd.hash = "f9751ae6c7502261eeae96e7b5b142951296dcea86cafc11cf22a13cb6d9d807";   // 역사 목함 금고 9508 → 9502 (12/5)
+  { const OLDROT = { 1: [6, 2, 1, 4, 5, 3], 2: [2, 3, 4, 5, 6, 1], 3: [3, 5, 6, 1, 4, 2], 4: [1, 6, 5, 2, 3, 4] };   // 동선 12/5 최신판 — 예전 기본 동선 그대로일 때만 바꿈
+    if (!old && out.rotation) for (let cl = 1; cl <= 4; cl++) for (let g = 1; g <= 5; g++) { const cur = (out.rotation[cl] || {})[g]; if (cur && JSON.stringify(cur) === JSON.stringify(OLDROT[cl])) out.rotation[cl][g] = DEFAULT_CONFIG.rotation[cl][g].slice(); } }
   if (!old && out.rooms && out.rooms[6]) for (const cd of out.rooms[6].codes || []) if (cd.main && cd.hash === "74ad1dcb1dbb05a78f11fa7b6bc296a53b4b323cdca58822ca4f72f94e5770d7") cd.hash = "7efd24f0eda67c5d283c11e039b3c8aa0efba571b251095ec6f479756b3a5e76";   // 역사실 최종 코드 0567 → 9333 (선생님이 고친 힌트·다른 설정은 그대로 둠)
+  if (!old && out.rooms && out.rooms[5]) for (const m of out.rooms[5].missions || []) {   // 가정실 단계 3 안내를 힌트로 옮김(12/5) — 기본 문구 그대로일 때만
+    if (m.h1 === "영양정보의 기준(100mL당, 1캔당, 1회 제공량당, 총 내용량당)을 먼저 보세요. 모두 1mL당으로 바꿔야 비교할 수 있어요.") m.h1 = "두 조건을 모두 통과하는 표본은 2개예요. 통과한 카드에는 숨은 숫자(2자리)가 있으니 카드를 자세히 살펴보세요.";
+    if (m.h2 === "당류 0g이면서 1mL당 카페인이 0.15mg보다 적은 표본은 2개예요. 두 카드 로고 글자에서 색이 살짝 다른 선만 이어 보세요.") m.h2 = "통과한 두 카드의 로고 글자에서 색이 살짝 다른 선만 이어 보세요. 카드 번호가 작은 표본의 숫자를 앞에, 큰 표본의 숫자를 뒤에 붙이면 4자리예요. 예) ②번 카드 숫자 + ⑤번 카드 숫자";
+  }
   if (!old && out.rooms && out.rooms[6]) {   // 역사실 최종 활동지(12/4) 반영 — 기본 문구 그대로일 때만 바꿈
     for (const cd of out.rooms[6].codes || []) if (cd.okMsg === "연혁표 복원 완료! 금고통 비밀번호 규칙이 화면에 나타났습니다.") cd.okMsg = "연혁표 복원 완료! 수사 기록지의 규칙대로 금고통 비밀번호를 구하세요.";
     for (const m of out.rooms[6].missions || []) if (m.h1 === "교실 벽면을 살펴보세요. 신(9획)입니다. 신은 첫 번째 자리의 글자이기 때문에 9+1을 하면 됩니다.") m.h1 = "교실 벽면을 살펴보세요. 신(9획)입니다.";
@@ -134,7 +141,7 @@ function computeScore(team, events, config) {
   if (team.finalResult === "success") finalScore = Math.max(50, 100 - 2 * fw);
   else if (team.finalResult === "fail") { finalScore = 50; fail = true; }
   const adj = Number(team.scoreAdjust || 0);
-  const total = sum + finalScore - (fail ? 150 : 0) + adj;
+  const total = Math.min(700, sum + finalScore - (fail ? 150 : 0) + adj);   // 최종 점수는 700점을 넘지 않음
   let grade = "";
   if (team.finalResult) grade = fail ? "수습 탐정" : (total >= 630 && unsolved === 0 ? "수석 탐정" : total >= 525 ? "정예 탐정" : "수습 탐정");
   return { rooms, sum, finalScore, fail, total, unsolved, done, hints, wrongs: wrongs + fw, grade };

@@ -28,7 +28,9 @@
   .tape{height:1vh;border-radius:2px;opacity:.55;background:repeating-linear-gradient(-45deg,#e3b13e 0 14px,#1a1209 14px 28px);margin-bottom:2vh}
   .main{flex:1;min-height:0;display:flex;gap:1.6vw}
   /* team cards */
-  .grid{flex:1;display:grid;gap:1.2vw;align-content:stretch}
+  .grid{flex:1;min-height:0;display:grid;gap:1.2vw;align-content:stretch;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:.3vw}
+  .grid.cmp{gap:.7vw}.grid.cmp .card{padding:.9vh .7vw;gap:.5vh}.grid.cmp .c-no{font-size:1.35vw}.grid.cmp .c-lead{font-size:.75vw}.grid.cmp .c-stage{font-size:.72vw}.grid.cmp .c-room{font-size:1.05vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grid.cmp .c-time{font-size:2.2vw}.grid.cmp .chip{font-size:.7vw;padding:.3vh 0}.grid.cmp .stampx{font-size:1vw;top:3vh}.grid.cmp .card::before{width:10px;height:10px}
+  .grid::-webkit-scrollbar,.rank::-webkit-scrollbar{width:8px}.grid::-webkit-scrollbar-thumb,.rank::-webkit-scrollbar-thumb{background:rgba(217,164,65,.45);border-radius:4px}
   .card{position:relative;background:linear-gradient(180deg,rgba(33,23,16,.95),rgba(20,14,9,.95));border:1px solid var(--line);border-radius:8px;padding:1.4vh 1.1vw;display:flex;flex-direction:column;gap:1vh;overflow:hidden}
   .card::before{content:"";position:absolute;top:8px;left:8px;width:18px;height:18px;border-top:2px solid rgba(217,164,65,.6);border-left:2px solid rgba(217,164,65,.6)}
   .card.done{border-color:rgba(111,191,122,.6);box-shadow:0 0 30px rgba(111,191,122,.15) inset}
@@ -67,7 +69,8 @@
   .bigplay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);cursor:pointer}
   .bigplay span{font-family:"Gowun Batang",serif;font-size:2.4vw;border:2px solid var(--gold);padding:2vh 3vw;border-radius:8px;color:var(--gold2);background:rgba(0,0,0,.5)}
   /* rank */
-  .rank{flex:1;display:flex;flex-direction:column;gap:1vh;overflow:hidden}
+  .rank{flex:1;min-height:0;display:flex;flex-direction:column;gap:1vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:.4vw}
+  .rank.two{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:.8vh 1.2vw}.rank.two .ri{padding:.8vh 1vw;grid-template-columns:4vw 1fr 10vw 8vw}.rank.two .ri .p{font-size:1.8vw}.rank.two .ri .n{font-size:1.3vw}.rank.two .ri .g{font-size:1.1vw}.rank.two .ri .s{font-size:2.4vw}
   .ri{display:grid;grid-template-columns:6vw 1fr 14vw 12vw;align-items:center;gap:1vw;background:linear-gradient(90deg,rgba(33,23,16,.95),rgba(20,14,9,.9));border:1px solid var(--line);border-radius:8px;padding:1.3vh 1.4vw;opacity:0;transform:translateY(20px);animation:rin .6s ease forwards}
   @keyframes rin{to{opacity:1;transform:none}}
   .ri .p{font-family:"Gowun Batang",serif;font-weight:700;font-size:2.6vw;color:var(--gold);text-align:center}
@@ -114,6 +117,7 @@
 <div id="ov"></div>
 <script src="common.js"></script>
 <script type="module">
+window.name = "ug_board";
 
 
 const SHORT = { 1: "국어", 2: "영어", 3: "과학", 4: "기술", 5: "가정", 6: "역사" };
@@ -169,7 +173,7 @@ const clsTitle = () => B.cls ? `${B.cls}반 수사 현황판` : "전체 수사 �
 
 function viewStatus() {
   const ts = myTeams();
-  const cols = ts.length <= 5 ? Math.max(ts.length, 1) : ts.length <= 10 ? 5 : 5;
+  const n = ts.length, cols = n <= 5 ? Math.max(n, 1) : n <= 20 ? 5 : Math.min(8, Math.ceil(n / 4)), rows = Math.max(1, Math.ceil(n / cols)), cmp = n > 10;   // 20팀이 넘어도 한 화면, 더 많으면 스크롤
   const cards = ts.map(t => { const i = teamInfo(t), done = t.finalResult === "success", fail = t.finalResult === "fail";
     const solvedN = Object.values(t.rooms || {}).filter(x => x.status === "solved" || x.status === "timeout").length;
     return `<div class="card ${done ? "done" : ""} ${fail ? "fail" : ""}" data-team="${t.id}">
@@ -182,7 +186,7 @@ function viewStatus() {
       ${done ? `<div class="stampx">ARRESTED</div>` : fail ? `<div class="stampx red">ESCAPED</div>` : ""}
     </div>`; }).join("");
   return `${header(clsTitle())}<div class="main">
-    ${ts.length ? `<div class="grid" style="grid-template-columns:repeat(${cols},1fr)">${cards}</div>` : `<div class="empty"><div><div class="serif" style="font-size:2.6vw;color:var(--gold)">수사팀 접속 대기 중</div><div style="margin-top:1vh">모둠 태블릿에서 수사관 등록을 하면 이곳에 나타납니다</div></div></div>`}
+    ${ts.length ? `<div class="grid ${cmp ? "cmp" : ""}" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(${cmp ? 14 : 20}vh,1fr))">${cards}</div>` : `<div class="empty"><div><div class="serif" style="font-size:2.6vw;color:var(--gold)">수사팀 접속 대기 중</div><div style="margin-top:1vh">모둠 태블릿에서 수사관 등록을 하면 이곳에 나타납니다</div></div></div>`}
     <div class="feed"><h3>LIVE · 수사 속보</h3><div id="feed">${feedHTML()}</div></div></div>${footer}`;
 }
 function feedHTML() {
@@ -195,8 +199,8 @@ function feedHTML() {
 }
 function viewRank() {
   const ts = myTeams().map(t => ({ t, i: teamInfo(t) })).sort((a, b) => b.i.sc.total - a.i.sc.total);
-  return `${header((B.cls ? B.cls + "반 " : "") + "수사 성과 발표")}<div class="main"><div class="rank">
-    ${ts.map((x, k) => `<div class="ri ${k === 0 ? "top1" : ""}" style="animation-delay:${(ts.length - k) * .35}s"><div class="p">${k + 1}</div>
+  return `${header((B.cls ? B.cls + "반 " : "") + "수사 성과 발표")}<div class="main"><div class="rank ${ts.length > 8 ? "two" : ""}">
+    ${ts.map((x, k) => `<div class="ri ${k === 0 ? "top1" : ""}" style="animation-delay:${Math.min((ts.length - k) * .35, ts.length > 8 ? (ts.length - k) * .12 : 99)}s"><div class="p">${k + 1}</div>
       <div class="n">${tName(x.t)}<small>${esc(x.t.leader || "")}</small></div><div class="g">${x.i.sc.grade || (x.t.finalResult ? "" : "수사 진행 중")}</div><div class="s">${x.i.sc.total}</div></div>`).join("") || `<div class="empty">표시할 수사팀이 없습니다</div>`}
   </div></div>${footer}`;
 }
@@ -220,18 +224,20 @@ function viewStandby() {
   return `<div class="center"><div class="sb-ey">PROJECT: THE UNDERGROUND</div><div class="sb-tt">봉인된 금고와 그림자 도둑</div><div class="scan"></div>
     <div class="sb-sub">${B.cls ? B.cls + "반 · " : ""}수사 본부가 곧 문을 엽니다</div><div class="clock" id="clock" style="font-size:6vw">${clockStr()}</div></div>${footer}`;
 }
+function goWin(name, url) { let w = null; try { w = window.open("", name); } catch (e) {} if (!w) { location.href = url; return; } try { if (!w.location || w.location.href === "about:blank") w.location.href = url; } catch (e) { w.location.href = url; } try { w.focus(); } catch (e) {} }   // 이미 열린 탭이 있으면 그 탭으로 이동(새로고침 안 함)
 function toolbar() {
   const m = (k, l) => `<button class="${B.mode === k ? "on" : ""}" data-act="mode" data-v="${k}">${l}</button>`;
   return `<div class="tb" id="tb">${m("standby", "대기")}${m("intro", "오프닝 영상")}${m("status", "현황판")}${m("notice", "공지")}${m("rank", "순위 발표")}${m("ending", "엔딩")}<span class="sep"></span>
     <select data-f="cls"><option value="0">전체 반</option>${[1, 2, 3, 4].map(c => `<option value="${c}" ${B.cls === c ? "selected" : ""}>${c}반</option>`).join("")}</select>
-    <button data-act="editNotice">공지 문구</button><button data-act="fs">전체화면</button></div>`;
+    <button data-act="editNotice">공지 문구</button><button data-act="fs">전체화면</button><button data-act="toTeacher">교사 대시보드 ↗</button></div>`;
 }
 function render(force) {
   const key = [B.mode, B.cls].join("|");
   if (!force && key === B.lastKey && (B.mode === "intro" || B.mode === "ending" && (B.config.endingVideo || "").trim())) return; // 영상 재생 중엔 다시 그리지 않음
   if (!force && key === B.lastKey && B.mode === "ending") return;
   const html = B.mode === "status" ? viewStatus() : B.mode === "rank" ? viewRank() : B.mode === "intro" ? viewVideo("intro") : B.mode === "ending" ? viewVideo("ending") : B.mode === "notice" ? viewNotice() : viewStandby();
-  if (key !== B.lastKey || force || B.mode !== "rank") { $app.innerHTML = html + toolbar(); }
+  const rkN = B.mode === "rank" ? myTeams().filter(t => t.finalResult).length + "/" + myTeams().length : "";
+  if (key !== B.lastKey || force || B.mode !== "rank" || rkN !== B.rkN) { B.rkN = rkN; const g0 = document.querySelector(".grid,.rank"), sy = g0 ? g0.scrollTop : 0; $app.innerHTML = html + toolbar(); if (key === B.lastKey && sy) { const g1 = document.querySelector(".grid,.rank"); if (g1) g1.scrollTop = sy; } }   // 새로 그려도 스크롤 위치 유지
   if (key !== B.lastKey && B.mode === "ending" && !(B.config.endingVideo || "").trim()) typeScript();
   if (key !== B.lastKey && (B.mode === "intro" || B.mode === "ending")) setTimeout(() => playVid(), 300);
   if (key !== B.lastKey && B.mode === "ending") setTimeout(() => { const v = document.getElementById("bv"); if (v) v.addEventListener("ended", () => { if (B.mode === "ending") showClosing(); }); }, 350);
@@ -278,6 +284,7 @@ document.addEventListener("click", async e => {
   if (a === "fs") { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); return; }
   if (a === "play") return playVid();
   if (a === "unmuteB") { const v = document.getElementById("bv"); if (v) { v.muted = false; v.play().catch(() => {}); } b.remove(); return; }
+  if (a === "toTeacher") return goWin("ug_teacher", "teacher.html");
   if (a === "editNotice") { const v = prompt("공지 문구를 입력하세요", B.notice || ""); if (v != null) { B.notice = v; B.mode = "notice"; render(true); } return; }
   if (a === "gate") { A(); B.unlocked = true; document.getElementById("gate")?.remove(); if (B.mode === "intro") playVid(); }
 });
@@ -294,7 +301,7 @@ setInterval(() => {
   document.body.insertAdjacentHTML("beforeend", `<div class="gate" id="gate" data-act="gate"><div><b>교실 현황판</b><span class="mute">화면을 한 번 눌러 주세요 (영상 소리·효과음 허용)<br>단축키 1 대기 · 2 오프닝 · 3 현황판 · 4 공지 · 5 순위 · 6 엔딩 · F 전체화면</span></div></div>`);
   await DB.init();
   render(true);
-  const live = () => { if (B.mode === "status") render(true); detect(); };
+  const live = () => { if (B.mode === "status") render(true); else if (B.mode === "rank") render(); detect(); };   // 순위 화면도 팀이 늘거나 결과가 나오면 다시 그림
   DB.watchCol("teams", ts => { B.teams = ts; live(); });
   DB.watchGroup("events", evs => { B.events = evs; live(); });
   DB.watchDoc("config/main", c => { B.config = mergeConfig(c); });

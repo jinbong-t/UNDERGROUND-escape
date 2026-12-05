@@ -40,6 +40,7 @@
 <footer style="text-align:center;font-size:12px;color:#9c8a71;padding:20px 16px 28px;border-top:1px solid #3a2c1f;margin-top:24px"><div style="letter-spacing:.1em;color:#c9b48a">WS교수학습법연구회 합동수사본부 · 국어 · 영어 · 과학 · 기술 · 가정 · 역사</div><div style="margin-top:3px">여섯 교과 선생님들이 함께 만든 수사 본부 교사 대시보드 · PROJECT: THE UNDERGROUND</div><div id="verTag" style="margin-top:3px;font-family:monospace;font-size:10px;letter-spacing:.15em;opacity:.7"></div></footer>
 <script src="common.js"></script>
 <script type="module">
+window.name = "ug_teacher";
 
 
 /* ================= 교사 대시보드 ================= */
@@ -72,7 +73,7 @@ function render() {
     </div>
   </div>
   <div class="flex gap-1 mb-4 border-b" style="border-color:var(--line)">
-    ${[["live", "실시간 현황"], ["result", "결과·내보내기"], ["settings", "설정"]].map(([k, n]) => `<button class="tab ${T.tab === k ? "on" : ""}" data-act="tab" data-v="${k}">${n}</button>`).join("")}
+    ${[["live", "실시간 현황"], ["result", "결과·내보내기"], ["settings", "설정"]].map(([k, n]) => `<button class="tab ${T.tab === k ? "on" : ""}" data-act="tab" data-v="${k}">${n}</button>`).join("")}<button class="tab" data-act="toBoard">교실 현황판 ↗</button>
   </div>
   ${T.tab === "live" ? `
     <div class="panel p-4 mb-4">
@@ -89,13 +90,13 @@ function render() {
         <td class="whitespace-nowrap">${roomStatusText(t)}<div class="text-xs mute">ROUND ${t.roundIdx + 1}/6</div></td>
         <td class="tabular-nums font-bold" data-timer="${t.id}" style="${rm != null && rm <= 60 ? "color:var(--red)" : ""}">${rm == null ? "-" : fmt(rm)}</td>
         <td class="whitespace-nowrap">해결 ${sc.done - sc.unsolved}${sc.unsolved ? ` <span class="pill" style="background:#3b1d19;color:#f0b4ac">미해결 ${sc.unsolved}</span>` : ""}<div class="text-xs mute">${sc.done}/6 방 종료</div></td>
-        <td>${sc.hints}</td><td>${sc.wrongs}</td><td class="font-bold gold">${sc.sum + sc.finalScore - (sc.fail ? 150 : 0) + Number(t.scoreAdjust || 0)}</td>
+        <td>${sc.hints}</td><td>${sc.wrongs}</td><td class="font-bold gold">${sc.total}</td>
         <td><span style="color:${fc}" class="text-sm font-semibold">${fs}</span></td>
         <td><button class="btn btn-line text-xs" data-act="manage" data-id="${t.id}">관리</button></td></tr>`; }).join("") || `<tr><td colspan="10" class="mute text-center py-8">등록된 모둠이 없습니다.</td></tr>`}</tbody></table></div>
     <div class="mt-4 panel p-4"><div class="flex flex-wrap items-center gap-2"><b class="gold mr-2">교실 현황판 원격 조정</b>
       ${[["standby", "대기"], ["intro", "오프닝 영상"], ["status", "현황판"], ["notice", "공지"], ["rank", "순위 발표"]].map(([k, l]) => `<button class="btn ${T.boardMode === k ? "btn-gold" : "btn-line"} bm-b" style="padding:8px 12px" data-act="board" data-v="${k}">${T.boardMode === k ? "✓ " : ""}${l}</button>`).join("")}
-      <input id="bnotice" class="flex-1" style="min-width:180px" placeholder="공지 문구 (공지 버튼과 함께 전송)">
-      <a class="btn btn-line" style="padding:8px 12px" href="board.html" target="_blank">현황판 열기 ↗</a></div>
+      <input id="bnotice" class="flex-1" style="min-width:180px" placeholder="공지 문구를 먼저 쓰고 [공지]를 누르세요" value="${esc(T.notice || "")}">
+      <button class="btn btn-line" style="padding:8px 12px" data-act="toBoard">현황판 열기 ↗</button></div>
       <div class="text-xs mute mt-2">교실 TV/전자칠판에서 board.html을 열어 두면, 여기서 누른 화면으로 바로 바뀝니다. (위에서 고른 반이 현황판에 표시됩니다)</div></div>
     <div class="mt-4 flex justify-end gap-2"><button class="btn btn-line" data-act="intro">인트로 영상 재생</button><button class="btn btn-line" data-act="ending">최종 범인 영상 재생</button></div>`
   : T.tab === "result" ? renderResult() : renderSettings()}
@@ -315,6 +316,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
   if (a === "pin") return enterPin(document.getElementById("pin").value);
+  if (a === "toBoard") return goWin("ug_board", "board.html");
   if (a === "tab") { if (T.tab === "settings") readSettingsForm(); T.tab = b.dataset.v; return render(); }
   if (a === "close") { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); $modal.innerHTML = ""; if (T.tab !== "settings") render(); return; }
   if (a === "deliver") { const q = T.reqs.find(x => x.id === id); try { if (q) await DB.update("teams/" + q.teamId, { [`rooms.${q.room}.delivered`]: true }); await DB.update("requests/" + id, { status: "done", doneAt: DB.TS }); } catch (e) { alertErr(e); } return; }
@@ -325,7 +327,14 @@ document.addEventListener("click", async e => {
   if (a === "reset") return resetTeam(id);
   if (a === "pushNext") return pushNext(id);
   if (a === "toHome") return toHome(id);
-  if (a === "board") { const n = document.getElementById("bnotice"); await DB.set("board/main", { mode: b.dataset.v, cls: T.cls || 0, ...(n && n.value.trim() ? { notice: n.value.trim() } : {}), at: DB.now() }, true); T.boardMode = b.dataset.v; document.querySelectorAll(".bm-b").forEach(x => { const on = x === b; x.classList.toggle("btn-gold", on); x.classList.toggle("btn-line", !on); x.textContent = (on ? "✓ " : "") + x.textContent.replace(/^✓ /, ""); }); return; }
+  if (a === "board") { const v = b.dataset.v, off = T.boardMode === v;   // 같은 버튼을 한 번 더 누르면 체크 해제(현황판은 대기 화면)
+    const n = document.getElementById("bnotice"), txt = ((n && n.value) || T.notice || "").trim();
+    if (v === "notice" && !off && !txt) { if (n) n.focus(); alert("공지 문구를 먼저 입력한 뒤 [공지]를 누르세요."); return; }
+    const mode = off ? "standby" : v;
+    try { await DB.set("board/main", { mode, cls: T.cls || 0, ...(mode === "notice" ? { notice: txt } : {}), at: DB.now() }, true); }
+    catch (e) { alert("현황판에 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."); return; }
+    T.boardMode = off ? null : v;
+    document.querySelectorAll(".bm-b").forEach(x => { const on = !off && x === b; x.classList.toggle("btn-gold", on); x.classList.toggle("btn-line", !on); x.textContent = (on ? "✓ " : "") + x.textContent.replace(/^✓ /, ""); }); return; }
   if (a === "ending") return ending();
   if (a === "endFs") { const el = document.getElementById("endOv"); if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); return; }
   if (a === "intro") return intro();
@@ -343,7 +352,10 @@ document.addEventListener("change", e => { const f = e.target.dataset.f; if (!f)
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "pin") enterPin(e.target.value); });
 
 function beep() { try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .08; o.start(); o.stop(c.currentTime + .15); } catch (e) {} }
-const safeRender = () => { if (T.tab === "settings" || $modal.innerHTML) return; render(); };
+function goWin(name, url) { let w = null; try { w = window.open("", name); } catch (e) {} if (!w) { location.href = url; return; } try { if (!w.location || w.location.href === "about:blank") w.location.href = url; } catch (e) { w.location.href = url; } try { w.focus(); } catch (e) {} }   // 이미 열린 탭이 있으면 그 탭으로 이동(새로고침 안 함)
+const safeRender = () => { if (T.tab === "settings" || $modal.innerHTML) return; const ae = document.activeElement; if (ae && ae.id === "bnotice") { T.pendingRender = true; return; } render(); };   // 공지 문구를 쓰는 동안에는 화면을 다시 그리지 않음
+document.addEventListener("input", e => { if (e.target && e.target.id === "bnotice") T.notice = e.target.value; });
+document.addEventListener("focusout", e => { if (e.target && e.target.id === "bnotice" && T.pendingRender) { T.pendingRender = false; setTimeout(safeRender, 50); } });
 function start() {
   render();
   DB.watchCol("teams", ts => { T.teams = ts; safeRender(); });

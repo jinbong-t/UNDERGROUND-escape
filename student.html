@@ -613,6 +613,8 @@
   .wheel .n.cur{font-size:38px;height:56px;display:flex;align-items:center;text-shadow:0 1px 0 rgba(255,255,255,.45)}
   .wheels.ok .wheel .n.cur{color:#1d6b33}
   .hint-b{white-space:nowrap;padding-left:4px!important;padding-right:4px!important;min-width:0;letter-spacing:-.02em}
+  .hd-sc{display:flex;gap:3px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}.hd-sc span{display:inline-flex;flex-direction:column;align-items:center;min-width:34px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;font-size:10px;line-height:1.2;color:var(--mute)}.hd-sc span b{font-size:12px;color:var(--ink)}.hd-sc .ok{border-color:#3f7a4a}.hd-sc .ok b{color:#9fd3a5}.hd-sc .bad{border-color:#7a3a33}.hd-sc .bad b{color:#f0b4ac}.hd-sc .now{border-color:var(--gold)}
+  .home-btn{margin-top:5px;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#241b13;color:var(--ink)}
   .dial-hint{text-align:center;font-size:12px;opacity:.6;margin-top:6px}
   /* 장치(키패드) */
   .device{--ac:#d9a441;background:linear-gradient(180deg,#2a2119,#1a140f);border:1px solid #4a3a2a;border-radius:14px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,230,190,.06),0 10px 24px rgba(0,0,0,.45)}
@@ -660,7 +662,7 @@ function header(sub) {
   const sc = S.team ? computeScore(S.team, S.events, S.config) : null;
   return `<div class="flex items-center justify-between mb-3 ug-hd">
     <button data-act="title" class="text-left" style="touch-action:manipulation"><div class="eyebrow">Project · 봉인된 금고와 그림자 도둑</div><div class="caption text-2xl sm:text-3xl" style="letter-spacing:.04em">THE UNDERGROUND</div></button>
-    ${S.team ? `<div class="text-right text-sm"><div class="mono text-xs mute" style="letter-spacing:.18em"><button data-act="sfx" class="sfx-btn ${SFX.on ? "on" : ""}">SOUND ${SFX.on ? "ON" : "OFF"}</button> CASE 1926-${S.team.cls}${S.team.group}</div><div>${S.team.cls}반 ${S.team.group}모둠 · ${esc(S.team.leader)}</div>${sub || ""}${S.team.stage === "rooms" || S.team.stage === "warrant" ? `<div class="gold font-bold">현재 ${sc.sum + sc.finalScore + Number(S.team.scoreAdjust || 0)}점</div>` : ""}</div>` : ""}
+    ${S.team ? `<div class="text-right text-sm"><div class="mono text-xs mute" style="letter-spacing:.18em"><button data-act="sfx" class="sfx-btn ${SFX.on ? "on" : ""}">SOUND ${SFX.on ? "ON" : "OFF"}</button> CASE 1926-${S.team.cls}${S.team.group}</div><div>${S.team.cls}반 ${S.team.group}모둠 · ${esc(S.team.leader)}</div>${sub || ""}${S.team.stage === "rooms" || S.team.stage === "warrant" ? `<div class="gold font-bold">현재 ${Math.min(700, sc.sum + sc.finalScore + Number(S.team.scoreAdjust || 0))}점</div><div class="hd-sc">${S.team.route.map((rr, i) => { const x = sc.rooms[rr] || {}; const st = x.status; return `<span class="${st === "solved" ? "ok" : st === "timeout" ? "bad" : i === S.team.roundIdx ? "now" : ""}" title="${ROOM_NAMES[rr]}">${ROOM_SUBJ[rr]}<b>${x.score != null ? x.score : "–"}</b></span>`; }).join("")}</div><button data-act="home" class="home-btn">🏠 처음 화면으로</button>` : ""}</div>` : ""}
   </div>`;
 }
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
@@ -844,9 +846,15 @@ function renderRooms() {
         </div>
         <div class="env-r">
           <svg class="env-ico" viewBox="0 0 120 84"><rect x="4" y="10" width="112" height="70" rx="5" fill="#c9a36a" stroke="#6b4a22" stroke-width="3"/><path d="M4 14 L60 52 L116 14" fill="none" stroke="#6b4a22" stroke-width="3"/><circle cx="60" cy="52" r="11" fill="#9b1d14"/><text x="60" y="56" text-anchor="middle" font-size="10" font-weight="900" fill="#f6d9a8">#0${r}</text></svg>
-          <p class="env-ask">${last ? "선생님께 <b class='gold'>증거 봉투</b>와<br><b class='gold'>극비 파일 봉투</b>를 요청하세요" : "선생님께 <b class='gold'>증거 봉투</b>를 요청하세요"}</p>
+          ${ok ? `<p class="env-ask">${last ? "선생님께 <b class='gold'>증거 봉투</b>와<br><b class='gold'>극비 파일 봉투</b>를 요청하세요" : "선생님께 <b class='gold'>증거 봉투</b>를 요청하세요"}</p>
           <p class="mute env-note">봉투를 받으면 아래 버튼을 누르세요.<br>(선생님이 대시보드에서 [전달 완료]를 눌러도 넘어갑니다)</p>
-          <button class="btn btn-gold env-btn" data-act="gotEnvelope">${last ? "봉투를 모두 받았어요" : "증거 봉투를 받았어요"}</button>
+          <button class="btn btn-gold env-btn" data-act="gotEnvelope">${last ? "봉투를 모두 받았어요" : "증거 봉투를 받았어요"}</button>`
+          : last ? `<p class="env-ask"><b style="color:#f0b4ac">증거를 획득하지 못했습니다</b><br>선생님께 <b class='gold'>극비 파일 봉투</b>만 요청하세요</p>
+          <p class="mute env-note">극비 파일 봉투를 받으면 아래 버튼을 누르세요.</p>
+          <button class="btn btn-gold env-btn" data-act="gotEnvelope">극비 파일 봉투를 받았어요</button>`
+          : `<p class="env-ask"><b style="color:#f0b4ac">증거를 획득하지 못했습니다</b><br>이 방의 증거 봉투는 받을 수 없어요</p>
+          <p class="mute env-note">아래 버튼을 눌러 다음 방으로 이동하세요.</p>
+          <button class="btn btn-gold env-btn" data-act="skipEnvelope">다음 방으로 이동 ▶</button>`}
         </div>
       </div>${disclaimer}</div>`;
     return;
@@ -855,7 +863,7 @@ function renderRooms() {
     const nx = S.team.route[S.team.roundIdx + 1];
     $app.innerHTML = `<div class="fade">${header(roundTag)}
       <div class="panel p-6 sm:p-10 text-center">
-        <div class="mute mb-2">증거를 받았나요? 수사 수첩에 기록하고 이동하세요 (5분)</div>
+        <div class="mute mb-2">${ok ? "증거를 받았나요? 수사 수첩에 기록하고 이동하세요 (5분)" : "증거를 획득하지 못했습니다 · 다음 방으로 이동하세요 (5분)"}</div>
         <div class="room-no mb-1">NEXT · ROOM 0${nx}</div>
         <div class="caption text-5xl mb-2">${ROOM_NAMES[nx]}</div><div class="subj-chip mb-6">${ROOM_SUBJ[nx]} 교실로 이동</div>
         <p class="mute mb-6">조용히, 뛰지 말고 이동하세요.</p>
@@ -1061,7 +1069,7 @@ function device(key, kp, act) {
   if (u.style === "dial" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
   S.kp = kp; S.kpField = act.field || "";
   if (u.style === "switch" && act.field && !S.input[act.field]) { S.input[act.field] = "0".repeat(kp.len); kp.value = S.input[act.field]; }
-  const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : (u.style === "order" || u.style === "years") ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "door" ? `<span class="dg-ic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></span><span class="dg-t">OPEN<small>열림 · 체포!</small></span>` : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 열기" : act.label;
+  const submitLbl = u.style === "switch" ? "전원 투입 · 서버 부팅" : (u.style === "order" || u.style === "years") ? "연혁표 복원 확인" : u.style === "dial" ? (act.red ? "자물쇠 열기 · 체포!" : u.skin === "antique" ? "금고 문 열기" : "다이얼 돌려 열기") : u.style === "door" ? `<span class="dg-ic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></span><span class="dg-t">OPEN<small>열림 · 체포!</small></span>` : u.style === "term" ? "ENTER ↵" : u.style === "wood" ? "목함 금고 열기" : act.label;
   const eyeBtn = key === "teacher" ? `<button class="eye-btn" data-act="eye" title="숫자 확인">${S.eyeUntil > Date.now() ? "🙈" : "👁"}</button>` : "";
   return `<div class="dev dev-${u.style}${u.style === "years" ? " dev-order" : ""} skin-${u.skin || "none"}">
     ${u.style === "wood" ? `<i class="brass b1"></i><i class="brass b2"></i><i class="brass b3"></i><i class="brass b4"></i>` : ""}
@@ -1140,11 +1148,11 @@ function renderRoomPlay(r, rs) {
       ${noHints ? `<div class="panel p-5"><div class="font-bold mb-2">수사 본부 통신</div><p class="text-sm mute leading-relaxed">이 방은 <b class="gold">힌트가 없습니다.</b> 모둠원과 함께 활동지의 단서를 끝까지 추리하세요.${rc.wrongLock ? `<br>오답을 입력하면 <b style="color:var(--red)">${rc.wrongLock}초 동안</b> 입력할 수 없어요.` : ""}</p></div>` : `<div class="panel p-5">
         <div class="flex items-center justify-between mb-3"><div class="font-bold">수사 본부 통신 <span class="mute text-sm">(힌트)</span></div><div class="text-xs mute text-right" style="white-space:nowrap">${HINT_FREE.includes(r) ? `힌트 <b class="gold">제한 없음</b>` : `남은 힌트 <b class="gold">${Math.max(0, HINT_MAX - appHintsUsed(r))}/${HINT_MAX}</b>`}<br>1단계 -5 · 2단계 -10</div></div>
         <div class="space-y-3">${(rc.missions || []).map((m, i) => {
-          const o1 = opened(i, 1), o2 = opened(i, 2);
-          return `<div class="rounded-xl p-3" style="background:#241b13">
-            <div class="text-sm font-semibold mb-2">${esc(m.name)}</div>
-            <div class="flex gap-2"><button class="btn btn-line flex-1 py-2 text-sm hint-b" data-act="hint" data-m="${i}" data-l="1" ${m.h1 && (o1 || !hintCap) ? "" : "disabled"}>${o1 ? "1단계 다시 보기" : "1단계 힌트"}</button>
-            <button class="btn btn-line flex-1 py-2 text-sm hint-b" data-act="hint" data-m="${i}" data-l="2" ${m.h2 && o1 && (o2 || !hintCap) ? "" : "disabled"}>${o2 ? "2단계 다시 보기" : "2단계 힌트"}</button></div></div>`;
+          const o1 = opened(i, 1), o2 = opened(i, 2), un = hintUnlocked(r, i);
+          return `<div class="rounded-xl p-3" style="background:#241b13;${un ? "" : "opacity:.55"}">
+            <div class="text-sm font-semibold mb-2">${esc(m.name)}${un ? "" : ` <span class="text-xs mute" style="font-weight:400">🔒 앞 단계 답을 넣으면 열려요</span>`}</div>
+            <div class="flex gap-2"><button class="btn btn-line flex-1 py-2 text-sm hint-b" data-act="hint" data-m="${i}" data-l="1" ${m.h1 && un && (o1 || !hintCap) ? "" : "disabled"}>${o1 ? "1단계 다시 보기" : "1단계 힌트"}</button>
+            <button class="btn btn-line flex-1 py-2 text-sm hint-b" data-act="hint" data-m="${i}" data-l="2" ${m.h2 && un && o1 && (o2 || !hintCap) ? "" : "disabled"}>${o2 ? "2단계 다시 보기" : "2단계 힌트"}</button></div></div>`;
         }).join("")}</div>
       </div>`}
       <div class="panel p-4 flex items-center justify-between"><div class="text-sm mute">이 방 점수 <b class="gold text-lg">${Math.max(50, 100 - Math.min(2 * sc.wrong, 20) - 5 * sc.h1 - 10 * sc.h2)}</b>점 · 오답 ${sc.wrong} · 힌트 ${sc.h1 + sc.h2}</div><button class="btn btn-line py-2 text-sm" data-act="suspects">용의자 DB</button></div>
@@ -1167,7 +1175,7 @@ async function startRoom() {
 }
 async function markTimeout(r) {
   const p = await DB.tx("teams/" + S.teamId, cur => (cur.rooms && cur.rooms[r] && cur.rooms[r].status === "running") ? { rooms: { [r]: { status: "timeout", endAt: DB.TS } } } : null);
-  if (p) { await DB.create(`teams/${S.teamId}/events/timeout_${r}`, { teamId: S.teamId, type: "timeout", room: r, at: DB.TS }); await makeRequest(r, false); }
+  if (p) { await DB.create(`teams/${S.teamId}/events/timeout_${r}`, { teamId: S.teamId, type: "timeout", room: r, at: DB.TS }); if (S.team.roundIdx === 5) await makeRequest(r, false); }   // 미해결은 증거 봉투 없음 (마지막 방만 극비 파일 요청)
 }
 async function makeRequest(r, solved) {
   await DB.set(`requests/${S.teamId}_${r}`, { teamId: S.teamId, cls: S.team.cls, group: S.team.group, leader: S.team.leader, room: r, solved, last: S.team.roundIdx === 5, status: "open", at: DB.TS });
@@ -1194,7 +1202,7 @@ async function submitCode(codeId) {
     if (!code.main) {
       await DB.update("teams/" + S.teamId, { [`rooms.${r}.subs.${codeId}`]: true });
       S.msg = `<span style="color:var(--green)">${esc(code.okMsg || "확인!")}</span>`;
-      if (code.popup) showStepPopup(code.popup);
+      const sp = code.popup || STEP_POPUP[r + ":" + codeId]; if (sp) showStepPopup(sp);
     } else {
       const p = await DB.tx("teams/" + S.teamId, cur => (cur.rooms[r] && cur.rooms[r].status === "running") ? { rooms: { [r]: { status: "solved", endAt: DB.TS } } } : null);
       if (p) { await DB.create(`teams/${S.teamId}/events/correct_${r}`, { teamId: S.teamId, type: "correct", room: r, at: DB.TS }); await makeRequest(r, true); }
@@ -1222,15 +1230,17 @@ function showGatePopup(g, k) {
   box.innerHTML = `<div class="panel step-pop fade"><div class="sp-ico">${BOOKBOX_SVG}</div>
     <div class="sp-title">${esc(g.title)}</div><div class="sp-body">${esc(g.body).replace(/&lt;b&gt;/g, "<b class='gold'>").replace(/&lt;\/b&gt;/g, "</b>").replace(/\n/g, "<br>")}</div>
     <div class="grid gap-3"><button class="btn btn-gold w-full text-xl" data-g="y" style="padding:16px 0">${esc(g.yes)}</button><button class="btn btn-line w-full text-lg" data-g="n" style="padding:12px 0">${esc(g.no)}</button></div></div>`;
-  box.querySelector('[data-g="y"]').onclick = () => { try { LS.local.setItem("ug_gate_" + S.teamId + "_" + k, "1"); } catch (e) {} box.remove(); try { SFX.unlock(); } catch (e) {} };
+  box.querySelector('[data-g="y"]').onclick = () => { try { LS.local.setItem("ug_gate_" + S.teamId + "_" + k, "1"); } catch (e) {} box.remove(); render(); try { SFX.unlock(); } catch (e) {} };
   box.querySelector('[data-g="n"]').onclick = () => box.remove();
   document.body.appendChild(box); try { SFX.stamp(); } catch (e) {}
 }
+const STEP_POPUP = {   // 다음 단계 전에 꼭 알려 줄 안내 (방:코드)
+  "6:years": { title: "잠깐! 1단계 비밀번호를 먼저 풀어요", body: "목함 금고에 들어가기 전에\n수사 기록지의 <b>1단계 문제</b>를 풀어 <b>금고 비밀번호(4자리)</b>를 먼저 구하세요.\n구한 번호로 책상 위 목함 금고를 열고, 같은 번호를 이 화면에도 입력하세요.", btn: "확인했어요 · 1단계 비밀번호 풀기" } };
 function showStepPopup(pp) {   // 다음 단계가 실물 자물쇠일 때 크게 안내
   const box = document.createElement("div"); box.className = "modal"; box.style.zIndex = 150;
   box.innerHTML = `<div class="panel step-pop fade"><div class="sp-ico">${BOOKBOX_SVG}</div>
-    <div class="sp-title">${esc(pp.title)}</div><div class="sp-body">${esc(pp.body).replace(/\n/g, "<br>")}</div>
-    <button class="btn btn-gold w-full text-xl" style="padding:16px 0">확인했어요 · 책 상자로 가기</button></div>`;
+    <div class="sp-title">${esc(pp.title)}</div><div class="sp-body">${esc(pp.body).replace(/&lt;b&gt;/g, "<b class='gold'>").replace(/&lt;\/b&gt;/g, "</b>").replace(/\n/g, "<br>")}</div>
+    <button class="btn btn-gold w-full text-xl" style="padding:16px 0">${esc(pp.btn || "확인했어요 · 책 상자로 가기")}</button></div>`;
   box.querySelector("button").onclick = () => box.remove();
   document.body.appendChild(box); try { SFX.stamp(); } catch (e) {}
 }
@@ -1238,6 +1248,9 @@ const HINT_MAX = 2;
 const HINT_FREE = [1, 2, 3, 4, 5, 6];   // 모든 방: 단계마다 1단계·2단계 힌트를 횟수 제한 없이 열 수 있음 (2단계는 1단계를 연 뒤 · 감점은 그대로)
 const NO_REVEAL = [6];   // 역사: 아래 [다음 단계 자료] 상자를 보여 주지 않음
 const hintMax = r => HINT_FREE.includes(r) ? Infinity : HINT_MAX;
+const HINT_UNLOCK = { 2: [[], ["exit"], ["exit", "#gate"]], 4: [[], ["switch"]], 6: [[], ["years", "box"]] };   // 단계 힌트는 앞 단계 답을 넣어야 열림 (과학은 중간 입력이 없어 모두 열림 · 가정 단계 1·2는 가정실 단말기에서)
+function hintUnlocked(r, i) { const need = (HINT_UNLOCK[r] || [])[i] || []; const subs = roomState(r).subs || {};
+  return need.every(id => id === "#gate" ? gateOk(r + ":main") : !!subs[id]); }
 const appHintsUsed = r => S.events.filter(e => e.type === "hint" && e.room === r && typeof e.mission === "number").length;   // 가정실 단말기(CSI)에서 연 힌트는 감점만 되고 공통 앱 힌트 횟수(최대 2)에는 넣지 않음
 function openHint(m, l, justOpened) {
   const r = curRoom(), mis = S.config.rooms[r].missions[m];
@@ -1252,6 +1265,7 @@ function openHint(m, l, justOpened) {
     setTimeout(step, 380);
   };
   if (already) return show();
+  if (!hintUnlocked(r, m)) return;
   const used = appHintsUsed(r);   // 방 전체 힌트는 최대 2회
   if (used >= hintMax(r)) { S.msg = `<span style="color:var(--red)">이 방의 힌트는 최대 ${HINT_MAX}번까지 쓸 수 있어요. 이미 연 힌트는 다시 볼 수 있어요.</span>`; return render(); }
   $modal.innerHTML = `<div class="modal"><div class="panel p-6 max-w-md w-full fade">
@@ -1300,7 +1314,7 @@ function renderFinal() {
           <li>2. 선생님이 영장을 확인하고 도장을 찍은 뒤 <b>교사 확인 코드</b>를 입력합니다.</li>
           <li>3. 확인 코드가 맞으면 <b class="gold">사물함 번호(4자리)</b> 입력창이 열리고, 사물함이 열리면 <b class="gold">범인의 이름이나 코드명</b>을 씁니다.</li>
         </ol>
-        <p class="mt-5" style="color:#f0b4ac">사물함 번호 입력 기회는 딱 2번! <span class="mute">(범인 이름은 몇 번이든 다시 쓸 수 있어요)</span></p>
+        <p class="mt-5" style="color:#f0b4ac">사물함 번호도, 범인 이름도 입력 기회는 각각 딱 2번! <span class="mute">(2번 모두 틀리면 검거 실패)</span></p>
       </div>
       <div class="panel p-6">
         <p class="mute text-sm mb-3">선생님만 입력합니다.</p>
@@ -1318,7 +1332,7 @@ function renderFinal() {
       <div class="eyebrow mb-1">Final · Step 2</div>
       <h2 class="caption text-3xl mb-2">사물함이 열렸다! 주인은 누구인가?</h2>
       <p class="mb-1">${v ? `사물함 <b class="gold">${esc(v)}</b>의` : "열린 사물함의"} 주인 = 그림자 도둑입니다. 용의자 DB에서 찾아 <b class="gold">직함 · 코드명 · 애칭</b> 중 아무거나 입력하세요.</p>
-      <p class="mute text-sm mb-4">예) ○○ 선생님 · 영어 코드명 · 애칭 &nbsp;|&nbsp; 이름은 몇 번이든 다시 쓸 수 있어요</p>
+      <p class="mute text-sm mb-4">예) ○○ 선생님 · 영어 코드명 · 애칭 &nbsp;|&nbsp; <b style="color:#f0b4ac">기회는 2번 · 남은 기회 ${2 - (t.susTries || 0)}번</b></p>
       <div class="sus-box"><div class="sus-ico">🔍</div><input id="susIn" class="sus-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="범인의 이름 또는 코드명" value="${esc(S.input.sus || "")}"></div>
       <div id="cmsg" class="cmsg">${S.msg || ""}</div>
       <div class="flex gap-3 mt-2"><button class="btn btn-line text-lg px-5" data-act="suspects">용의자 DB 보기</button><button class="btn btn-red flex-1 text-xl" data-act="finalSus" ${S.busy ? "disabled" : ""}>🚨 범인 지목 · 체포!</button></div>
@@ -1342,11 +1356,7 @@ async function tryUnlock() {
   S.input.unlock = "";
   if (ok) { S.anim = true; await scrambleTo(v, false, 700); SFX.unlock(); await fx("ok", "AUTHORIZED", "교사 확인 완료 · 최종 코드 입력창이 열립니다", 1200); S.anim = false;
     await DB.update("teams/" + S.teamId, { finalUnlocked: true, unlockKey: TEACHER_CODE_HASH, unlockFails: 0 }); S.msg = ""; }
-  else { SFX.wrong();
-    const fails = (t.unlockFails || 0) + 1;
-    if (fails >= 3) { await DB.update("teams/" + S.teamId, { unlockFails: 0, unlockLockedUntil: DB.now() + 60000 }); S.msg = ""; }
-    else { await DB.update("teams/" + S.teamId, { unlockFails: fails }); S.msg = `<span style="color:var(--red)">확인 코드가 다릅니다 (${fails}/3)</span>`; }
-  }
+  else { SFX.wrong(); S.msg = `<span style="color:var(--red)">확인 코드가 다릅니다 · 다시 입력하세요</span>`; }   // 교사 확인 코드는 횟수 제한·잠금 없음
   S.busy = false; render();
 }
 /* ---------- 최종 검거 연출 ---------- */
@@ -1479,10 +1489,16 @@ async function tryFinalSus() {
   const raw = (S.input.sus || "").replace(/[·.,]/g, "").trim(); if (!raw || S.busy) return;
   S.busy = true; S.anim = true;
   const ok = SUSPECT_HASHES.includes(await hashCode("suspect", raw));
-  const p = ok ? await DB.tx("teams/" + S.teamId, cur => (!cur.finalLocker || cur.finalResult) ? null : { finalResult: "success", finalAt: DB.TS }) : null;   // 이름은 횟수 제한·감점 없음
+  const p = await DB.tx("teams/" + S.teamId, cur => {   // 범인 이름은 2번까지 · 2번 틀리면 검거 실패
+    if (!cur.finalLocker || cur.finalResult) return null;
+    if (ok) return { finalResult: "success", finalAt: DB.TS };
+    const n = (cur.susTries || 0) + 1;
+    return { susTries: n, finalResult: n >= 2 ? "fail" : "", finalAt: DB.TS };
+  });
   let close = null;
   if (ok) { S.justFinished = true; S.input.sus = ""; close = await arrestShow(); }
-  else { SFX.wrong(); await fx("bad", "WRONG SUSPECT", "사물함 주인이 아닙니다", 1000); S.input.sus = ""; S.msg = `<span style="color:var(--red)">사물함 주인이 아니에요. 용의자 DB를 다시 보고 이름이나 코드명을 써 보세요.</span>`; }
+  else if (p && p.finalResult === "fail") { S.justFinished = true; S.input.sus = ""; close = await escapeShow(); }
+  else { SFX.wrong(); await fx("bad", "WRONG SUSPECT", "마지막 기회가 남았습니다", 1100); S.input.sus = ""; S.msg = `<span style="color:var(--red)">사물함 주인이 아니에요. 마지막 기회입니다! 용의자 DB를 다시 보고 써 보세요.</span>`; }
   S.anim = false; S.busy = false; render();
   if (close) close();
 }
@@ -1593,7 +1609,9 @@ document.addEventListener("click", async e => {
   if (a === "key") { S.msg = ""; if ((S.input[k] || "").length < maxLen) S.input[k] = (S.input[k] || "") + v; return setDisp(S.input[k].toUpperCase(), "코드를 입력하세요"); }
   if (a === "back") { S.input[k] = (S.input[k] || "").slice(0, -1); return setDisp(S.input[k].toUpperCase(), "코드를 입력하세요"); }
   if (a === "clear") { S.input[k] = ""; return setDisp("", "코드를 입력하세요"); }
-  if (a === "gotEnvelope") { const rr = curRoom(); if (!(await askYes(last6() ? "증거 봉투와 극비 파일 봉투를 받았나요?" : "선생님께 증거 봉투를 받았나요?"))) return;
+  if (a === "home") { $modal.innerHTML = ""; document.querySelectorAll("body > .modal").forEach(x => x.remove()); S.msg = ""; S.hintOpen = null; window.scrollTo(0, 0); return render(); }   // 학생용 홈: 지금 단계의 처음 화면으로
+  if (a === "skipEnvelope") { const rr = curRoom(); await DB.update(`requests/${S.teamId}_${rr}`, { status: "done" }).catch(() => {}); return DB.update("teams/" + S.teamId, { [`rooms.${rr}.delivered`]: true }); }   // 미해결: 봉투 없이 다음 방으로
+  if (a === "gotEnvelope") { const rr = curRoom(); const solvedR = roomState(rr).status === "solved"; if (!(await askYes(last6() ? (solvedR ? "증거 봉투와 극비 파일 봉투를 받았나요?" : "극비 파일 봉투를 받았나요?") : "선생님께 증거 봉투를 받았나요?"))) return;
     return DB.update("teams/" + S.teamId, { [`rooms.${rr}.delivered`]: true }); }
   if (a === "demoDeliver") { const rr = curRoom(); await DB.update(`requests/${S.teamId}_${rr}`, { status: "done" }).catch(() => {}); return DB.update("teams/" + S.teamId, { [`rooms.${rr}.delivered`]: true }); }
   if (a === "submit") return submitCode(b.dataset.code);
