@@ -613,7 +613,7 @@
   .wheel .n.cur{font-size:38px;height:56px;display:flex;align-items:center;text-shadow:0 1px 0 rgba(255,255,255,.45)}
   .wheels.ok .wheel .n.cur{color:#1d6b33}
   .hint-b{white-space:nowrap;padding-left:4px!important;padding-right:4px!important;min-width:0;letter-spacing:-.02em}
-  .hd-sc{display:flex;gap:3px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}.hd-sc span{display:inline-flex;flex-direction:column;align-items:center;min-width:34px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;font-size:10px;line-height:1.2;color:var(--mute)}.hd-sc span b{font-size:12px;color:var(--ink)}.hd-sc .ok{border-color:#3f7a4a}.hd-sc .ok b{color:#9fd3a5}.hd-sc .bad{border-color:#7a3a33}.hd-sc .bad b{color:#f0b4ac}.hd-sc .now{border-color:var(--gold)}
+  .hd-sc{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:nowrap}.hd-sc span{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.25;color:var(--mute);background:rgba(0,0,0,.2)}.hd-sc span b{font-size:15px;color:var(--ink)}.hd-sc .ok{border-color:#3f7a4a}.hd-sc .ok b{color:#9fd3a5}.hd-sc .bad{border-color:#7a3a33}.hd-sc .bad b{color:#f0b4ac}.hd-sc .now{border-color:var(--gold)}
   .home-btn{margin-top:5px;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#241b13;color:var(--ink)}
   .dial-hint{text-align:center;font-size:12px;opacity:.6;margin-top:6px}
   /* 장치(키패드) */
@@ -650,8 +650,10 @@
 
 
 /* ================= 학생 앱 ================= */
-const SAVED = (() => { try { return JSON.parse(LS.local.getItem("ug_input") || "{}"); } catch (e) { return {}; } })();
-const S = { mode: "", teamId: LS.local.getItem("ug_team") || "", team: null, events: [], config: mergeConfig(null),
+const SLOT = (new URLSearchParams(location.search).get("t") || "").replace(/[^0-9a-zA-Z]/g, "").slice(0, 8);   // 한 컴퓨터 여러 명 테스트: student.html?t=1, ?t=2 … 탭마다 따로 저장
+const KT = "ug_team" + (SLOT ? "_" + SLOT : ""), KI = "ug_input" + (SLOT ? "_" + SLOT : "");
+const SAVED = (() => { try { return JSON.parse(LS.local.getItem(KI) || "{}"); } catch (e) { return {}; } })();
+const S = { mode: "", teamId: LS.local.getItem(KT) || "", team: null, events: [], config: mergeConfig(null),
   login: { cls: 0, group: 0, leader: "", members: "" }, input: SAVED.input || {}, lockUntil: SAVED.lockUntil || 0, msg: "", hintOpen: null, splashDone: false, unsub: [], tick: null, eyeUntil: 0, busy: false };
 const $app = document.getElementById("app"), $modal = document.getElementById("modal");
 const disclaimer = `<footer class="ug-foot"><div class="foot-row"><span class="foot-badge">JOINT TASK FORCE</span><span class="mono">${CREW} 합동수사본부</span>
@@ -751,7 +753,7 @@ async function doLogin() {
       const route = (S.config.rotation[L.cls] && S.config.rotation[L.cls][L.group]) || [1, 2, 3, 4, 5, 6];
       await DB.set("teams/" + id, { cls: L.cls, group: L.group, leader: L.leader, members: L.members, route, roundIdx: 0, stage: "video", rooms: {}, finalTries: 0, finalUnlocked: false, finalResult: "", unlockFails: 0, unlockLockedUntil: 0, scoreAdjust: 0, createdAt: DB.TS, day: todayKey() });
     }
-    LS.local.setItem("ug_team", id); S.teamId = id; attachTeam();
+    LS.local.setItem(KT, id); S.teamId = id; attachTeam();
   } catch (e) { S.msg = "저장에 실패했어요. 네트워크를 확인하세요."; console.error(e); }
   S.busy = false; render();
 }
@@ -808,7 +810,7 @@ function quickReset() {
   document.body.appendChild(ov); let n = 5;
   const tm = setInterval(() => { n--; const e = document.getElementById("qSec"); if (e) e.textContent = n + "초 뒤 자동 취소"; if (n <= 0) { clearInterval(tm); ov.remove(); } }, 1000);
   ov.querySelector("#qNo").onclick = () => { clearInterval(tm); ov.remove(); };
-  ov.querySelector("#qYes").onclick = () => { clearInterval(tm); ["ug_team", "ug_input"].forEach(k => LS.local.removeItem(k)); try { LS.session.removeItem("ug_splash"); } catch (e) {} location.reload(); };
+  ov.querySelector("#qYes").onclick = () => { clearInterval(tm); [KT, KI].forEach(k => LS.local.removeItem(k)); try { LS.session.removeItem("ug_splash"); } catch (e) {} location.reload(); };
 }
 const last6 = () => S.team && S.team.roundIdx === 5;
 function askYes(text) {
@@ -1235,7 +1237,7 @@ function showGatePopup(g, k) {
   document.body.appendChild(box); try { SFX.stamp(); } catch (e) {}
 }
 const STEP_POPUP = {   // 다음 단계 전에 꼭 알려 줄 안내 (방:코드)
-  "6:years": { title: "잠깐! 1단계 비밀번호를 먼저 풀어요", body: "목함 금고에 들어가기 전에\n수사 기록지의 <b>1단계 문제</b>를 풀어 <b>금고 비밀번호(4자리)</b>를 먼저 구하세요.\n구한 번호로 책상 위 목함 금고를 열고, 같은 번호를 이 화면에도 입력하세요.", btn: "확인했어요 · 1단계 비밀번호 풀기" } };
+  "6:years": { title: "잠깐! 목함 금고 비밀번호부터 구해요", body: "방금 복원한 연도로\n수사 기록지의 <b>금고 비밀번호(4자리)</b>를 먼저 구하세요.\n구한 번호로 책상 위 <b>목함 금고</b>를 열고, 같은 번호를 이 화면에도 입력하세요.", btn: "확인했어요 · 금고 비밀번호 구하기" } };
 function showStepPopup(pp) {   // 다음 단계가 실물 자물쇠일 때 크게 안내
   const box = document.createElement("div"); box.className = "modal"; box.style.zIndex = 150;
   box.innerHTML = `<div class="panel step-pop fade"><div class="sp-ico">${BOOKBOX_SVG}</div>
@@ -1554,7 +1556,7 @@ function turnDial(i, dlt) {
 let dialY = null, dialI = -1;
 document.addEventListener("pointerdown", e => { const w = e.target.closest(".wheel"); if (w && !e.target.closest("button")) { dialY = e.clientY; dialI = +w.dataset.i; } });
 document.addEventListener("pointerup", e => { if (dialY != null && Math.abs(e.clientY - dialY) > 16) turnDial(dialI, e.clientY < dialY ? 1 : -1); dialY = null; });
-function saveInput() { try { LS.local.setItem("ug_input", JSON.stringify({ input: Object.fromEntries(Object.entries(S.input).filter(([k]) => k.includes(":"))), lockUntil: S.lockUntil || 0 })); } catch (e) {} }
+function saveInput() { try { LS.local.setItem(KI, JSON.stringify({ input: Object.fromEntries(Object.entries(S.input).filter(([k]) => k.includes(":"))), lockUntil: S.lockUntil || 0 })); } catch (e) {} }
 function setDisp(text, ph) {
   saveInput();
   const d = document.getElementById("disp"); if (!d) return render();
@@ -1637,7 +1639,7 @@ function attachTeam() {
   S.unsub.forEach(f => f()); S.unsub = [];
   if (!S.teamId) return;
   S.unsub.push(DB.watchDoc("teams/" + S.teamId, d => {
-    if (!d) { LS.local.removeItem("ug_team"); LS.local.removeItem("ug_input"); S.input = {}; S.team = null; S.teamId = ""; S.events = []; S.unsub.forEach(f => f()); S.unsub = []; return render(); }
+    if (!d) { LS.local.removeItem(KT); LS.local.removeItem(KI); S.input = {}; S.team = null; S.teamId = ""; S.events = []; S.unsub.forEach(f => f()); S.unsub = []; return render(); }
     const prevStage = S.team && S.team.stage;
     if (S.team && d.route && S.team.roundIdx === d.roundIdx) { const r0 = d.route[d.roundIdx], a0 = (S.team.rooms || {})[r0] || {}, b0 = (d.rooms || {})[r0] || {}; if (!a0.delivered && b0.delivered) SFX.stamp(); }
     S.team = d; if (prevStage === "popup" && d.stage !== "popup") $modal.innerHTML = "";
