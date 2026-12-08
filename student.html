@@ -1337,7 +1337,7 @@ function renderFinal() {
       <div class="eyebrow mb-1">Final · Step 2</div>
       <h2 class="caption text-3xl mb-2">사물함이 열렸다! 주인은 누구인가?</h2>
       <p class="mb-1">${v ? `사물함 <b class="gold">${esc(v)}</b>의` : "열린 사물함의"} 주인 = 그림자 도둑입니다. 용의자 DB에서 찾아 <b class="gold">직함 · 코드명 · 애칭</b> 중 아무거나 입력하세요.</p>
-      <p class="mute text-sm mb-4">예) ○○ 선생님 · 영어 코드명 · 애칭 &nbsp;|&nbsp; <b style="color:#f0b4ac">기회는 2번 · 남은 기회 ${2 - (t.susTries || 0)}번</b></p>
+      <p class="mute text-sm mb-4">예) 직함 · 영어 코드명 · 애칭 &nbsp;|&nbsp; <b style="color:#f0b4ac">기회는 2번 · 남은 기회 ${2 - (t.susTries || 0)}번</b></p>
       <div class="sus-box"><div class="sus-ico">🔍</div><input id="susIn" class="sus-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="범인의 이름 또는 코드명" value="${esc(S.input.sus || "")}"></div>
       <div id="cmsg" class="cmsg">${S.msg || ""}</div>
       <div class="flex gap-3 mt-2"><button class="btn btn-line text-lg px-5" data-act="suspects">용의자 DB 보기</button><button class="btn btn-red flex-1 text-xl" data-act="finalSus" ${S.busy ? "disabled" : ""}>🚨 범인 지목 · 체포!</button></div>
