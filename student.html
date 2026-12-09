@@ -1437,7 +1437,8 @@ function arrestShow() {
     const flash = () => { const f = $("fw"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); SFX.shutter(); };
     const close = () => { el.style.transition = "opacity .8s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 800); };
     const finish = () => { if (done) return; done = true; timers.forEach(clearTimeout); resolve(close); };
-    el.addEventListener("click", finish);
+    const t0 = Date.now(); el.addEventListener("click", () => { if (Date.now() - t0 > 9000) finish(); });   // 검거 연출은 앞부분을 실수로 건너뛰지 않게 9초 뒤부터 터치로 건너뛰기
+    { const sk = el.querySelector(".skip"); if (sk) { sk.style.opacity = "0"; setTimeout(() => { sk.style.transition = "opacity .5s"; sk.style.opacity = ""; }, 9000); } }
     // 1. 암전 · 레터박스
     requestAnimationFrame(() => el.classList.add("bars"));
     SFX.lock(.2); SFX.sparkle(.8); SFX.boom(.75); SFX.heart(1.5); at(780, () => { flash(); el.classList.add("shake2"); setTimeout(() => el.classList.remove("shake2"), 600); });
