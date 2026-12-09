@@ -1545,6 +1545,7 @@ function renderResult() {
   <div class="panel p-5"><div class="grid grid-cols-3 sm:grid-cols-7 gap-2 text-center text-sm">
     ${S.team.route.map((r, i) => `<div class="rounded-lg p-2 pop" style="background:#241b13;animation-delay:${1.2 + i * .12}s"><div class="mute">${ROOM_SUBJ[r]}</div><div class="font-bold">${sc.rooms[r].score ?? "-"}</div></div>`).join("")}
     <div class="rounded-lg p-2 pop" style="background:#241b13;animation-delay:1.95s"><div class="mute">최종</div><div class="font-bold">${sc.finalScore}${sc.fail ? " (-150)" : ""}</div></div></div></div>
+  <div class="panel p-5 mt-4 flex flex-wrap items-center justify-between gap-4" style="border-color:var(--gold)"><div><div class="eyebrow mb-1">Case Closed · 수사 결과 보고서</div><div class="font-bold text-lg">수사관 여러분, 수고 많았습니다! 오늘 방탈출 소감을 남겨 주세요</div></div><a class="btn btn-gold text-lg px-6" href="https://forms.gle/nWFjzuW1m4YAeRzf9" target="_blank" rel="noopener">📝 만족도 설문 참여하기</a></div>
   ${disclaimer}</div>`;
   const el = document.getElementById("cnt"), target = sc.total, t0 = performance.now(), dur = 1600;
   const step = now => { const k = Math.min(1, (now - t0 - 600) / dur); if (k > 0) el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else el.textContent = target; };

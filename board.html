@@ -227,7 +227,7 @@ function viewStandby() {
 function goWin(name, url) { let w = null; try { w = window.open("", name); } catch (e) {} if (!w) { location.href = url; return; } try { if (!w.location || w.location.href === "about:blank") w.location.href = url; } catch (e) { w.location.href = url; } try { w.focus(); } catch (e) {} }   // 이미 열린 탭이 있으면 그 탭으로 이동(새로고침 안 함)
 function toolbar() {
   const m = (k, l) => `<button class="${B.mode === k ? "on" : ""}" data-act="mode" data-v="${k}">${l}</button>`;
-  return `<div class="tb" id="tb">${m("standby", "대기")}${m("brief", "브리핑")}${m("intro", "오프닝 영상")}${m("status", "현황판")}${m("notice", "공지")}${m("rank", "순위 발표")}${m("ending", "엔딩")}<span class="sep"></span>
+  return `<div class="tb" id="tb">${m("standby", "대기")}${m("brief", "브리핑")}${m("intro", "오프닝 영상")}${m("status", "현황판")}${m("notice", "공지")}${m("rank", "순위 발표")}${m("survey", "만족도 설문")}${m("ending", "엔딩")}<span class="sep"></span>
     <select data-f="cls"><option value="0">전체 반</option>${[1, 2, 3, 4].map(c => `<option value="${c}" ${B.cls === c ? "selected" : ""}>${c}반</option>`).join("")}</select>
     <button data-act="editNotice">공지 문구</button><button data-act="fs">전체화면</button><button data-act="toTeacher">교사 대시보드 ↗</button></div>`;
 }
@@ -237,7 +237,7 @@ function render(force) {
   if (!force && key === B.lastKey && B.mode === "ending") return;
   if (!force && key === B.lastKey && B.mode === "brief") return;   // 브리핑 슬라이드는 넘기는 중에 다시 그리지 않음
   if (force && key === B.lastKey && B.mode === "brief" && document.getElementById("briefFr")) return;
-  const html = B.mode === "brief" ? `<div class="vwrap" style="border-radius:8px"><iframe id="briefFr" src="briefing.html" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;background:#000"></iframe></div>` : B.mode === "status" ? viewStatus() : B.mode === "rank" ? viewRank() : B.mode === "intro" ? viewVideo("intro") : B.mode === "ending" ? viewVideo("ending") : B.mode === "notice" ? viewNotice() : viewStandby();
+  const html = B.mode === "survey" ? `<div class="vwrap" style="background:#0b1220"><img src="survey.jpg" alt="만족도 설문 QR" style="height:100%;max-width:100%;object-fit:contain"></div>` : B.mode === "brief" ? `<div class="vwrap" style="border-radius:8px"><iframe id="briefFr" src="briefing.html" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;background:#000"></iframe></div>` : B.mode === "status" ? viewStatus() : B.mode === "rank" ? viewRank() : B.mode === "intro" ? viewVideo("intro") : B.mode === "ending" ? viewVideo("ending") : B.mode === "notice" ? viewNotice() : viewStandby();
   const rkN = B.mode === "rank" ? myTeams().filter(t => t.finalResult).length + "/" + myTeams().length : "";
   if (key !== B.lastKey || force || B.mode !== "rank" || rkN !== B.rkN) { B.rkN = rkN; const g0 = document.querySelector(".grid,.rank"), sy = g0 ? g0.scrollTop : 0; $app.innerHTML = html + toolbar(); if (key === B.lastKey && sy) { const g1 = document.querySelector(".grid,.rank"); if (g1) g1.scrollTop = sy; } }   // 새로 그려도 스크롤 위치 유지
   if (key !== B.lastKey && B.mode === "ending" && !(B.config.endingVideo || "").trim()) typeScript();
@@ -291,7 +291,7 @@ document.addEventListener("click", async e => {
   if (a === "gate") { A(); B.unlocked = true; document.getElementById("gate")?.remove(); if (B.mode === "intro") playVid(); }
 });
 document.addEventListener("change", e => { if (e.target.dataset.f === "cls") { B.cls = +e.target.value; render(true); } });
-document.addEventListener("keydown", e => { const map = { "1": "standby", "2": "intro", "3": "status", "4": "notice", "5": "rank", "6": "ending", "7": "brief" }; if (map[e.key]) { B.mode = map[e.key]; render(true); } if (e.key === "f") document.querySelector('[data-act="fs"]')?.click(); });
+document.addEventListener("keydown", e => { const map = { "1": "standby", "2": "intro", "3": "status", "4": "notice", "5": "rank", "6": "ending", "7": "brief", "8": "survey" }; if (map[e.key]) { B.mode = map[e.key]; render(true); } if (e.key === "f") document.querySelector('[data-act="fs"]')?.click(); });
 
 setInterval(() => {
   const c = document.getElementById("clock"); if (c) c.textContent = clockStr();
