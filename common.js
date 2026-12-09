@@ -59,7 +59,7 @@ const DEFAULT_CONFIG = {
            { id: "years", label: "사건 연도 배열", main: false, len: 20, ui: "6years",
              hash: "cac3b28af225a599c556ab34112f68445a650b17d44618d5fb041feda393318e", okMsg: "연혁표 복원 완료! 수사 기록지의 규칙대로 금고통 비밀번호를 구하세요.",
              reveal: "복원된 연혁표 하단에 희미한 글씨가 떠오른다.\n「이웃한 두 연도의 차이를 구하고, 각 차이의 일의 자리 숫자를 차례로 이어라. 그것이 금고통 비밀번호다.」\n금고통을 연 비밀번호를 이 단말기에도 입력하라." },
-           { id: "box", label: "금고통 비밀번호", main: false, len: 4, ui: "6sub", hash: "f9751ae6c7502261eeae96e7b5b142951296dcea86cafc11cf22a13cb6d9d807", okMsg: "금고통이 열렸다! 안에서 한자 카드가 나왔습니다.",
+           { id: "box", label: "금고통 비밀번호", main: false, len: 4, ui: "6sub", hash: "f5cfc511c9a1f987f7aab9e533de993213318e32fb9611e9c05b73a9cbd2abf3", okMsg: "금고통이 열렸다! 안에서 한자 카드가 나왔습니다.",
              reveal: "금고통 속 한자 카드 — 信 · 義 · 敬 · 愛 (신·의·경·애)\n카드 뒷면: 각 글자의 획수와 각 글자 순서를 더하세요. 그리고 더한 숫자의 일의 자리가 비밀번호입니다." },
            { id: "main", label: "최종 코드", main: true, len: 4, hash: "7efd24f0eda67c5d283c11e039b3c8aa0efba571b251095ec6f479756b3a5e76" }],
          missions: [
@@ -103,7 +103,7 @@ function mergeConfig(c) {
   if (!String(out.introVideo || "").trim()) out.introVideo = DEFAULT_CONFIG.introVideo;
   if (!String(out.endingVideo || "").trim()) out.endingVideo = DEFAULT_CONFIG.endingVideo;
   for (let r = 1; r <= 6; r++) if (out["app" + r] == null || (old && !String(out["app" + r]).trim())) out["app" + r] = DEFAULT_CONFIG["app" + r];
-  if (!old && out.rooms && out.rooms[6]) for (const cd of out.rooms[6].codes || []) if (cd.id === "box" && cd.hash === "f5cfc511c9a1f987f7aab9e533de993213318e32fb9611e9c05b73a9cbd2abf3") cd.hash = "f9751ae6c7502261eeae96e7b5b142951296dcea86cafc11cf22a13cb6d9d807";   // 역사 목함 금고 9508 → 9502 (12/5)
+  if (!old && out.rooms && out.rooms[6]) for (const cd of out.rooms[6].codes || []) if (cd.id === "box" && cd.hash === "f9751ae6c7502261eeae96e7b5b142951296dcea86cafc11cf22a13cb6d9d807") cd.hash = "f5cfc511c9a1f987f7aab9e533de993213318e32fb9611e9c05b73a9cbd2abf3";   // 역사 목함 금고 정답은 9508 (12/9 확정 · 9502로 저장돼 있으면 되돌림)
   { const OLDROT = { 1: [6, 2, 1, 4, 5, 3], 2: [2, 3, 4, 5, 6, 1], 3: [3, 5, 6, 1, 4, 2], 4: [1, 6, 5, 2, 3, 4] };   // 동선 12/5 최신판 — 예전 기본 동선 그대로일 때만 바꿈
     if (!old && out.rotation) for (let cl = 1; cl <= 4; cl++) for (let g = 1; g <= 5; g++) { const cur = (out.rotation[cl] || {})[g]; if (cur && JSON.stringify(cur) === JSON.stringify(OLDROT[cl])) out.rotation[cl][g] = DEFAULT_CONFIG.rotation[cl][g].slice(); } }
   if (!old && out.rooms && out.rooms[6]) for (const cd of out.rooms[6].codes || []) if (cd.main && cd.hash === "74ad1dcb1dbb05a78f11fa7b6bc296a53b4b323cdca58822ca4f72f94e5770d7") cd.hash = "7efd24f0eda67c5d283c11e039b3c8aa0efba571b251095ec6f479756b3a5e76";   // 역사실 최종 코드 0567 → 9333 (선생님이 고친 힌트·다른 설정은 그대로 둠)
