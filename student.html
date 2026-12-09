@@ -279,8 +279,16 @@
   .dev-door .dg-t{display:flex;flex-direction:column;align-items:flex-start;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:22px;letter-spacing:.28em;line-height:1}
   .dev-door .dg-t small{font-family:"Noto Sans KR",sans-serif;font-size:12px;letter-spacing:.1em;color:#8fcff5;margin-top:4px;text-shadow:none}
   .dev-door.opened .dl-sensor{background:#2be07a;box-shadow:0 0 12px #2be07a}.dev-door.opened .dl-lcd .dl-d{color:#7ee08f;border-color:#7ee08f;text-shadow:0 0 12px #7ee08f}
-  .dev-door.opened{animation:lkopen 1.4s ease-in-out forwards;transform-origin:left center}
-  @keyframes lkopen{0%,45%{transform:perspective(1200px) rotateY(0)}100%{transform:perspective(1200px) rotateY(-18deg)}}
+  .dev-door.opened{animation:lkopen 2s cubic-bezier(.55,.05,.3,1) forwards;transform-origin:left center;position:relative;z-index:2;box-shadow:18px 0 40px rgba(0,0,0,.7)}
+  @keyframes lkopen{0%,32%{transform:perspective(1400px) rotateY(0)}40%{transform:perspective(1400px) rotateY(-6deg)}100%{transform:perspective(1400px) rotateY(-76deg)}}
+  .lk-inside{position:absolute;z-index:1;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 60% 70% at 55% 45%,#2a2119 0%,#0b0806 70%),#0b0806;box-shadow:inset 0 0 40px #000,inset 0 0 0 3px #3a2c1c;display:flex;align-items:center;justify-content:center;opacity:0;animation:lkin 2s ease forwards}
+  .lk-inside .lk-shelf{position:absolute;left:8%;right:8%;top:22%;height:3px;background:#3a2c1c;box-shadow:0 2px 4px #000}
+  .lk-inside .lk-sil{position:relative;width:38%;max-width:170px;aspect-ratio:3/4;filter:drop-shadow(0 0 18px rgba(217,164,65,.35))}
+  .lk-inside .lk-q{position:absolute;left:50%;top:33%;transform:translateX(-50%);font-family:"Gowun Batang",serif;font-weight:700;font-size:44px;color:var(--gold2);text-shadow:0 0 16px rgba(242,198,107,.8);animation:lkq 1s ease 1.4s both}
+  .lk-inside .lk-cap{position:absolute;bottom:10%;left:0;right:0;text-align:center;font-family:"IBM Plex Mono",monospace;letter-spacing:.3em;font-size:12px;color:var(--gold);opacity:0;animation:lkq .6s ease 1.6s forwards}
+  @keyframes lkin{0%,30%{opacity:0}45%{opacity:1}100%{opacity:1}}
+  @keyframes lkq{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+  .lk-inside .lk-cap{transform:none}
   .dev-door.denied .dl-sensor{background:#ff4a3a;box-shadow:0 0 12px #ff4a3a}.dev-door.denied .dl-lcd{animation:shake .4s}
   .sus-box{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#0d0a07;border:2px solid var(--gold)}
   .sus-ico{font-size:28px}.sus-in{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--ink);font-size:26px;font-weight:700}
@@ -1480,7 +1488,13 @@ async function tryFinal() {
   await scrambleTo(v, false, 1600);
   let close = null;
   const isDoor = S.kp && S.kp.style === "door", dv = document.querySelector(".dev-door");
-  if (ok && isDoor) { SFX.doorOpen(); if (dv) dv.classList.add("opened"); await new Promise(r => setTimeout(r, 1000)); }
+  if (ok && isDoor) { SFX.doorOpen();   // 사물함 문이 활짝 열리고 안쪽에 범인 실루엣이 보임
+    if (dv) { const par = dv.parentElement; if (getComputedStyle(par).position === "static") par.style.position = "relative";
+      const ins = document.createElement("div"); ins.className = "lk-inside";
+      ins.style.cssText = `left:${dv.offsetLeft}px;top:${dv.offsetTop}px;width:${dv.offsetWidth}px;height:${dv.offsetHeight}px`;
+      ins.innerHTML = `<div class="lk-shelf"></div><svg class="lk-sil" viewBox="0 0 120 160"><circle cx="60" cy="52" r="26" fill="#000"/><path d="M14 160 q0 -62 46 -66 q46 4 46 66 Z" fill="#000"/><path d="M26 34 h68 l-9 -9 h-50 z" fill="#000"/><rect x="40" y="6" width="40" height="22" rx="4" fill="#000"/></svg><div class="lk-q">?</div><div class="lk-cap">LOCKER ${esc(v)} · OPEN</div>`;
+      par.insertBefore(ins, dv); dv.classList.add("opened"); }
+    await new Promise(r => setTimeout(r, 2600)); }
   if (!ok && isDoor) { SFX.doorErr(); if (dv) { dv.classList.remove("denied"); void dv.offsetWidth; dv.classList.add("denied"); } await new Promise(r => setTimeout(r, 900)); }
   if (ok) { S.input.final = v; S.msg = ""; }
   else if (p && p.finalResult === "fail") { S.justFinished = true; close = await escapeShow(); }
