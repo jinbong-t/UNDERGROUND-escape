@@ -192,7 +192,8 @@ function manage(id) {
         <div class="text-xs mute mt-1">이동한 방이 '시작 전'이 되도록 그 방 기록은 유지됩니다.</div></div>
       <div><div class="mute mb-1">멈춘 모둠 진행시키기 · 지금 ${ROOM_NAMES[r]}</div><div class="flex flex-wrap gap-2"><button class="btn btn-gold" data-act="pushNext" data-id="${id}">${t.roundIdx >= 5 ? "체포 영장 단계로 보내기" : "다음 방으로 보내기"}</button><button class="btn btn-line" data-act="toHome" data-id="${id}">처음 화면으로 (등록 해제)</button></div>
         <div class="text-xs mute mt-1">다음 방으로: 지금 방이 끝나지 않았으면 '미해결(50점)'로 처리하고 넘깁니다. 처음 화면으로: 이 모둠 기록을 지우고 태블릿을 표지 화면으로 돌립니다.</div></div>
-      <div class="pt-3 border-t" style="border-color:var(--line)"><button class="btn btn-red" data-act="reset" data-id="${id}">기록 초기화</button> <span class="text-xs mute">리허설·오류 복구용. 점수·힌트·오답이 모두 지워집니다.</span></div>
+      <div class="pt-3 border-t" style="border-color:var(--line)"><div class="flex flex-wrap gap-2 items-center"><button class="btn btn-red" data-act="reset" data-id="${id}">기록 초기화</button><button class="btn btn-red" data-act="delTeam" data-id="${id}">🗑 모둠 삭제</button></div>
+        <div class="text-xs mute mt-1">기록 초기화: 모둠 등록은 그대로 두고 점수·힌트·오답만 지워 오프닝 영상부터 다시 시작합니다.<br>모둠 삭제: 이 모둠을 명단에서 완전히 지우고 태블릿을 표지 화면으로 돌립니다(잘못 등록한 모둠 정리용).</div></div>
     </div></div></div>`;
 }
 async function wipe(scope) {
@@ -240,6 +241,15 @@ async function toHome(id) {
   } catch (e) { alertErr(e); }
 }
 function alertErr(e) { const m = (e && (e.code || e.message)) || String(e); uiConfirm(`처리하지 못했습니다: ${m}${/permission/i.test(m) ? " — 교사 권한이 없습니다. PIN으로 다시 들어오거나 Firebase 규칙 게시를 확인해 주세요." : ""}`); }
+async function delTeam(id) {
+  const t = T.teams.find(x => x.id === id); if (!t) return;
+  if (!(await uiConfirm(`${t.cls}반 ${t.group}모둠(${t.leader || ""})을 명단에서 완전히 삭제할까요? 점수·기록이 모두 사라지고 되돌릴 수 없습니다.`))) return;
+  try {
+    const evs = await DB.listCol(`teams/${id}/events`); for (const e of evs) await DB.del(`teams/${id}/events/${e.id}`);
+    for (const q of T.reqs.filter(q => q.teamId === id)) await DB.del("requests/" + q.id);
+    await DB.del("teams/" + id); $modal.innerHTML = ""; render();
+  } catch (e) { alertErr(e); }
+}
 async function resetTeam(id) {
   if (!(await uiConfirm("이 모둠의 모든 기록을 지울까요?"))) return;
   const evs = await DB.listCol(`teams/${id}/events`);
@@ -361,6 +371,7 @@ document.addEventListener("click", async e => {
   if (a === "adjTime") { const t = T.teams.find(x => x.id === id), r = t.route[t.roundIdx], cur = Number(((t.rooms || {})[r] || {}).adjust || 0); await DB.update("teams/" + id, { [`rooms.${r}.adjust`]: cur + Number(document.getElementById("tadj").value || 0) * 60 }); $modal.innerHTML = ""; return; }
   if (a === "setRound") { await DB.update("teams/" + id, { roundIdx: Number(document.getElementById("round").value), stage: "rooms" }); $modal.innerHTML = ""; return; }
   if (a === "reset") return resetTeam(id);
+  if (a === "delTeam") return delTeam(id);
   if (a === "pushNext") return pushNext(id);
   if (a === "toHome") return toHome(id);
   if (a === "board") { const v = b.dataset.v, off = T.boardMode === v;   // 같은 버튼을 한 번 더 누르면 체크 해제(현황판은 대기 화면)
