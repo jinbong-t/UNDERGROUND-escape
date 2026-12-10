@@ -255,12 +255,18 @@ const DB = (() => {
   }
   async function tx(path, fn) {           // fn(current) → patch(merge) | null(취소)
     if (!live) { const s = load(); const cur = s[path] ? JSON.parse(JSON.stringify(s[path])) : null; const p = await fn(cur); if (p) { s[path] = deepMerge(cur || {}, resolveTs(p)); save(s); } return p; }
-    return fb.runTransaction(db, async t => {
-      const ref = fb.doc(db, path); const d = await t.get(ref);
-      const p = await fn(d.exists() ? toPlain(d.data()) : null);
-      if (p) t.set(ref, toFb(p), { merge: true });
-      return p;
-    });
+    let lastErr;
+    for (let k = 0; k < 4; k++) {   // 학교 와이파이가 잠깐 끊겨도 다시 시도 (최대 4번)
+      try {
+        return await fb.runTransaction(db, async t => {
+          const ref = fb.doc(db, path); const d = await t.get(ref);
+          const p = await fn(d.exists() ? toPlain(d.data()) : null);
+          if (p) t.set(ref, toFb(p), { merge: true });
+          return p;
+        });
+      } catch (e) { lastErr = e; console.warn("tx retry", k + 1, e); await new Promise(r => setTimeout(r, 700 * (k + 1))); }
+    }
+    throw lastErr;
   }
   function watchDoc(path, cb) {
     if (!live) { const f = () => { const s = load(); cb(s[path] ? JSON.parse(JSON.stringify(s[path])) : null); }; subs.add(f); f(); return () => subs.delete(f); }

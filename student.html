@@ -1133,13 +1133,13 @@ function renderRoomPlay(r, rs) {
   if (AUTO_APP.includes(r) && appUrl(r) && !(S.appDismissed || {})[r] && !document.getElementById("appov")) openRoomApp(r);   // 국어·가정: 정답 칸보다 전용 앱이 먼저 보이게
   const rc = S.config.rooms[r] || { codes: [], missions: [], keypad: "num" };
   const sc = computeScore(S.team, S.events, S.config).rooms[r];
-  const subsDone = rs.subs || {};
+  const subsDone = Object.assign({}, rs.subs || {}, (S.localSubs || {})[S.teamId + ":" + r] || {});   // 서버 반영을 기다리지 않고 방금 푼 단계도 바로 반영
   const codes = rc.codes || [];
   const active = codes.find(c => !c.main && !subsDone[c.id]) || codes.find(c => c.main);
   const val = S.input[r + ":" + active.id] || "";
   const alpha = active.alpha != null ? !!active.alpha : rc.keypad === "alpha";
   const reveals = codes.filter(c => !c.main && subsDone[c.id] && c.reveal);
-  const probMode = PROBLEM_FIRST.includes(r) && active.main && reveals.length && !((S.probSeen || {})[r]);   // 기술: 답 입력 전에 문제부터
+  const probMode = PROBLEM_FIRST.includes(r) && active.main && reveals.length && !((S.probSeen || {})[S.teamId + ":" + r]);   // 기술: 답 입력 전에 문제부터
   const hintCap = appHintsUsed(r) >= hintMax(r);
   const noHints = r === 1 || !(rc.missions || []).some(m => m.h1 || m.h2);   // 국어(사건 진술 모순 분석실)는 힌트 없음
   const opened = (m, l) => S.events.some(e => e.type === "hint" && e.room === r && e.mission === m && e.level === l);
@@ -1213,7 +1213,9 @@ async function submitCode(codeId) {
     S.anim = false;
     S.input[key] = ""; saveInput();
     if (!code.main) {
+      ((S.localSubs = S.localSubs || {})[S.teamId + ":" + r] = S.localSubs[S.teamId + ":" + r] || {})[codeId] = true;
       await DB.update("teams/" + S.teamId, { [`rooms.${r}.subs.${codeId}`]: true });
+      [600, 1800].forEach(ms => setTimeout(() => { if (!S.anim && !$modal.innerHTML) render(); }, ms));   // 다음 단계(기술 [문제] 카드 등)가 새로고침 없이 바로 뜨게
       S.msg = `<span style="color:var(--green)">${esc(code.okMsg || "확인!")}</span>`;
       const sp = code.popup || STEP_POPUP[r + ":" + codeId]; if (sp) showStepPopup(sp);
     } else {
@@ -1648,12 +1650,19 @@ document.addEventListener("click", async e => {
   if (a === "fkey") { S.msg = ""; if ((S.input.final || "").length < 4) S.input.final = (S.input.final || "") + v; return setDisp(S.input.final, "4자리"); }
   if (a === "fback") { S.input.final = (S.input.final || "").slice(0, -1); return setDisp(S.input.final, "4자리"); }
   if (a === "fclear") { S.input.final = ""; return setDisp("", "4자리"); }
-  if (a === "probDone") { (S.probSeen = S.probSeen || {})[+b.dataset.room] = true; return render(); }
+  if (a === "probDone") { (S.probSeen = S.probSeen || {})[S.teamId + ":" + (+b.dataset.room)] = true; return render(); }
   if (a === "final") return tryFinal();
   if (a === "finalSus") return tryFinalSus();
 });
 
 /* ---------- 구독 ---------- */
+window.addEventListener("unhandledrejection", e => {   // 저장 중 인터넷이 끊겨도 화면이 멈추지 않게: 버튼을 다시 누를 수 있게 풀고 안내
+  console.warn(e.reason); if (!S.busy && !S.anim) return;
+  S.busy = false; S.anim = false; S.hintBusy = false;
+  S.msg = `<span style="color:var(--red)">인터넷 연결이 잠깐 불안정했어요. 같은 답을 다시 입력하고 한 번 더 눌러 주세요.</span>`;
+  try { document.querySelectorAll("#show,.fx-ov").forEach(x => x.remove()); } catch (x) {}
+  render();
+});
 function attachTeam() {
   S.unsub.forEach(f => f()); S.unsub = [];
   if (!S.teamId) return;

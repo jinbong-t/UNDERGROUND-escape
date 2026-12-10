@@ -270,7 +270,7 @@ function detect() {
   if (B.mode !== "status") return;
   for (const k of fresh) {
     if (k[0] === "F") { const t = tm[k.slice(1)]; if (!t || !ids.has(t.id)) continue;
-      if (t.finalResult === "success") { sfxWin(); overlay(`<img src="${SUSPECT_IMG.F}" style="display:block;width:14vw;margin:0 auto 2vh;border:4px solid #ddd;filter:grayscale(.3)">ARRESTED`, `${tName(t)} · 그림자 도둑 검거!`, false, 5200, true); } else { sfxBad(); overlay("ESCAPED", `${tName(t)} · 범인이 도주했습니다`, false, 3000); } continue; }
+      if (t.finalResult === "success") { sfxWin(); overlay(`ARRESTED`, `${tName(t)} · 그림자 도둑 검거!`, false, 5200, true); } else { sfxBad(); overlay("ESCAPED", `${tName(t)} · 범인이 도주했습니다`, false, 3000); } continue; }
     const e = B.events.find(x => x.id === k); if (!e || !ids.has(e.teamId)) continue;
     const card = $app.querySelector(`[data-team="${e.teamId}"]`); card && card.classList.add("flash");
     e.type === "correct" ? sfxOk() : sfxBad();

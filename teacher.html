@@ -384,6 +384,13 @@ document.addEventListener("click", async e => {
   if (a === "addMis") { readSettingsForm(); T.edit.rooms[b.dataset.room].missions.push({ name: "새 미션", h1: "", h2: "" }); return render(); }
   if (a === "delMis") { readSettingsForm(); T.edit.rooms[b.dataset.room].missions.splice(+b.dataset.mis, 1); return render(); }
 });
+document.addEventListener("change", async e => {   // 힌트(단계 이름·1단계·2단계)는 칸을 벗어나는 순간 바로 저장 → 학생 화면에 즉시 반영
+  const el = e.target; if (T.tab !== "settings" || !el.dataset || el.dataset.mis == null || !T.edit) return;
+  readSettingsForm(); const r = el.dataset.room, msg = document.getElementById("cfgMsg");
+  try { await DB.update("config/main", { [`rooms.${r}.missions`]: JSON.parse(JSON.stringify(T.edit.rooms[r].missions)), updatedAt: DB.now() });
+    if (msg) msg.innerHTML = `<span style="color:var(--green)">${ROOM_NAMES[r]} 힌트 자동 저장 · 학생 화면에 바로 반영돼요</span>`; }
+  catch (err) { if (msg) msg.innerHTML = `<span style="color:var(--red)">힌트 자동 저장 실패 · 아래 [저장]을 눌러 주세요</span>`; }
+});
 document.addEventListener("change", e => { const f = e.target.dataset.f; if (!f) return; if (f === "day") T.day = e.target.value; else T[f] = Number(e.target.value); render(); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "pin") enterPin(e.target.value); });
 
