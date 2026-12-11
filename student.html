@@ -664,6 +664,8 @@
 const SLOT = (new URLSearchParams(location.search).get("t") || "").replace(/[^0-9a-zA-Z]/g, "").slice(0, 8);   // 한 컴퓨터 여러 명 테스트: student.html?t=1, ?t=2 … 탭마다 따로 저장
 const KT = "ug_team" + (SLOT ? "_" + SLOT : ""), KI = "ug_input" + (SLOT ? "_" + SLOT : "");
 const SAVED = (() => { try { return JSON.parse(LS.local.getItem(KI) || "{}"); } catch (e) { return {}; } })();
+// 다른 날짜에 등록된 모둠은 이어서 열지 않음 (전날 쓰던 태블릿이 그 모둠 방으로 바로 열리는 문제 방지) · 기록은 서버에 그대로 남음
+try { const sv = LS.local.getItem(KT); if (sv && !sv.startsWith(todayKey() + "_")) { LS.local.removeItem(KT); LS.local.removeItem(KI); } } catch (e) {}
 const S = { mode: "", teamId: LS.local.getItem(KT) || "", team: null, events: [], config: mergeConfig(null),
   login: { cls: 0, group: 0, leader: "", members: "" }, input: SAVED.input || {}, lockUntil: SAVED.lockUntil || 0, msg: "", hintOpen: null, splashDone: false, unsub: [], tick: null, eyeUntil: 0, busy: false };
 const $app = document.getElementById("app"), $modal = document.getElementById("modal");
