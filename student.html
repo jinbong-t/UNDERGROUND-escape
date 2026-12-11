@@ -1101,15 +1101,15 @@ function device(key, kp, act) {
 /* ---------- 방 전용 웹앱 (국어·가정 등) : 공통 앱 안에서 전체 화면으로 열기 ---------- */
 const AUTO_APP = [1, 5];
 const PROBLEM_FIRST = [4];   // 기술: 2단계 자료를 문제로 먼저 보여 주고, 다 풀면 입력기를 띄움
-const APP_SELF_CLOSE = [5];
-const APP_REOPEN = [1];
+const APP_SELF_CLOSE = [];   // 가정실도 [← 공통 수사 앱으로] 버튼 표시 (12/11)
+const APP_REOPEN = [1, 5];
 function roomNote(r, rc) { return r === 5 ? "단계 1(얼룩)·단계 2(보존함)는 가정실 단말기에서 풀었어요. 이 화면에는 단계 3 · 침입자가 마신 음료의 최종 코드(4자리)만 입력하세요." : (rc.note || ""); }   // 국어: 공통 앱에서 답을 적다가 단말기 화면을 다시 볼 수 있게   // 가정실 앱은 마지막 [공통 앱으로 이동]에서 스스로 닫힘 → 중간에 나가는 버튼 없음   // 입장(미션 시작)하면 전용 앱이 바로 열리는 방: 국어·가정
 const APP_STATE_KEYS = { 5: ["csi-state"] };   // 같은 주소(jinbong-t.github.io)의 전용 앱 진행 기록 — 방을 새로 시작할 때 지움
 function clearRoomAppState(r) { (APP_STATE_KEYS[r] || []).forEach(k => { try { window.localStorage.removeItem(k); } catch (e) {} }); }
 function appUrl(r) { return String((S.config && S.config["app" + r]) || "").trim(); }
 function openRoomApp(r, atStart) {
   let url = appUrl(r); if (!url) return; closeRoomApp();
-  if (APP_SELF_CLOSE.includes(r) && S.team) { try { const u = new URL(url, location.href); u.searchParams.set("ucls", S.team.cls); u.searchParams.set("ugrp", S.team.group); url = u.toString(); } catch (e) {} }   // 가정실 앱에 반·모둠 넘겨주기
+  if (r === 5 && S.team) { try { const u = new URL(url, location.href); u.searchParams.set("ucls", S.team.cls); u.searchParams.set("ugrp", S.team.group); url = u.toString(); } catch (e) {} }   // 가정실 앱에 반·모둠 넘겨주기
   const ov = document.createElement("div"); ov.id = "appov";
   ov.innerHTML = `<div class="bar">${APP_SELF_CLOSE.includes(r) ? `<div class="app-hint">활동을 끝까지 하면 마지막에 자동으로 공통 앱으로 돌아와요</div>` : `<button class="btn btn-gold app-back" id="appBack">← 공통 수사 앱으로 · 코드 입력</button>`}
     <div class="flex-1 font-bold truncate">${ROOM_NAMES[r]} · 전용 단말기</div><div class="mono font-bold" style="color:var(--gold2);font-size:20px">남은 시간 <span id="appTimer">--:--</span></div>

@@ -120,6 +120,10 @@ function renderResult() {
   <tbody>${rows.map(({ t, sc }) => `<tr><td>${t.cls}반 ${t.group}모둠</td><td>${esc(t.leader)}</td>${[1, 2, 3, 4, 5, 6].map(r => `<td>${sc.rooms[r].score ?? "-"}${sc.rooms[r].status === "timeout" ? "<span class='text-xs mute'> 미해결</span>" : ""}</td>`).join("")}
   <td>${t.finalResult ? sc.finalScore + (sc.fail ? " (-150)" : "") : "-"}</td><td>${Number(t.scoreAdjust || 0) || ""}</td><td class="font-bold gold">${sc.total}</td><td>${sc.grade || "-"}</td></tr>`).join("") || `<tr><td colspan="12" class="mute text-center py-8">기록이 없습니다.</td></tr>`}</tbody></table></div>
   <button class="btn btn-gold" data-act="rankImg">📸 전체 순위 결과 이미지 저장</button> <button class="btn btn-line" data-act="csv">CSV 내보내기</button> <button class="btn btn-line" data-act="csvCopy">결과 복사</button> <span id="csvMsg" class="text-sm mute"></span>
+  <div class="panel p-4 mt-6"><div class="font-bold mb-1 gold">반별 일괄 점수 조정</div>
+    <p class="text-sm mute mb-3">고른 반의 모든 모둠 총점에 같은 점수를 더하거나 뺍니다 <span class="mute">${T.day ? `(${T.day.slice(0, 2)}/${T.day.slice(2)} 모둠만)` : "(모든 날짜)"}</span>. 빼려면 -를 붙이세요(예: -10). 누를 때마다 누적됩니다.</p>
+    <div class="flex flex-wrap gap-2 items-center"><select id="bulkCls">${[1, 2, 3, 4].map(c => `<option value="${c}" ${(T.bulkC || T.cls || 1) === c ? "selected" : ""}>${c}반 (${T.teams.filter(t => t.cls === c && (!T.day || t.day === T.day)).length}모둠)</option>`).join("")}</select>
+      <input id="bulkAdj" type="number" class="w-28" placeholder="예: 10" value="${T.bulkV ?? ""}"><button class="btn btn-gold" data-act="bulkAdj">일괄 적용</button><span id="bulkMsg" class="text-sm">${T.bulkMsg || ""}</span></div></div>
   <div class="panel p-4 mt-6" style="border-color:rgba(200,70,58,.5)"><div class="font-bold mb-1" style="color:#f0a097">기록 초기화</div>
     <p class="text-sm mute mb-3">모둠 기록(진행·점수·힌트·오답·증거 요청)을 지웁니다. 정답·힌트·로테이션 <b>설정은 지워지지 않습니다.</b> 지우기 전에 CSV를 먼저 저장해 두세요.</p>
     <div class="text-sm mb-2">반별 삭제 <span class="mute">${T.day ? `(${T.day.slice(0, 2)}/${T.day.slice(2)} 기록만 · 위에서 날짜를 '전체 날짜'로 바꾸면 모든 날짜)` : "(모든 날짜)"}</span></div>
@@ -241,6 +245,17 @@ async function toHome(id) {
   } catch (e) { alertErr(e); }
 }
 function alertErr(e) { const m = (e && (e.code || e.message)) || String(e); uiConfirm(`처리하지 못했습니다: ${m}${/permission/i.test(m) ? " — 교사 권한이 없습니다. PIN으로 다시 들어오거나 Firebase 규칙 게시를 확인해 주세요." : ""}`); }
+async function bulkAdj() {
+  const c = Number((document.getElementById("bulkCls") || {}).value || T.bulkC || 1), v = Math.round(Number((document.getElementById("bulkAdj") || {}).value || T.bulkV || 0));
+  if (!v) { T.bulkMsg = `<span style="color:var(--red)">더하거나 뺄 점수를 입력하세요.</span>`; return render(); }
+  const list = T.teams.filter(t => t.cls === c && (!T.day || t.day === T.day));
+  if (!list.length) { T.bulkMsg = "그 반에 모둠이 없습니다."; return render(); }
+  if (!(await uiConfirm(`${c}반 ${list.length}개 모둠 모두에 ${v > 0 ? "+" : ""}${v}점을 적용할까요?`))) return;
+  let ok = 0, fail = 0;
+  for (const t of list) { try { await DB.update("teams/" + t.id, { scoreAdjust: Number(t.scoreAdjust || 0) + v }); ok++; } catch (e) { fail++; } }
+  T.bulkV = ""; T.bulkMsg = fail ? `<span style="color:var(--red)">${ok}개 적용 · ${fail}개 실패 (인터넷 확인 후 실패한 모둠만 [관리]에서 조정하세요)</span>` : `<span style="color:var(--green)">${c}반 ${ok}개 모둠에 ${v > 0 ? "+" : ""}${v}점 적용 완료</span>`;
+  render();
+}
 async function delTeam(id) {
   const t = T.teams.find(x => x.id === id); if (!t) return;
   if (!(await uiConfirm(`${t.cls}반 ${t.group}모둠(${t.leader || ""})을 명단에서 완전히 삭제할까요? 점수·기록이 모두 사라지고 되돌릴 수 없습니다.`))) return;
@@ -367,6 +382,7 @@ document.addEventListener("click", async e => {
   if (a === "close") { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); $modal.innerHTML = ""; if (T.tab !== "settings") render(); return; }
   if (a === "deliver") { const q = T.reqs.find(x => x.id === id); try { if (q) await DB.update("teams/" + q.teamId, { [`rooms.${q.room}.delivered`]: true }); await DB.update("requests/" + id, { status: "done", doneAt: DB.TS }); } catch (e) { alertErr(e); } return; }
   if (a === "manage") return manage(id);
+  if (a === "bulkAdj") return bulkAdj();
   if (a === "adjScore") { const t = T.teams.find(x => x.id === id); await DB.update("teams/" + id, { scoreAdjust: Number(t.scoreAdjust || 0) + Number(document.getElementById("adj").value || 0) }); $modal.innerHTML = ""; return; }
   if (a === "adjTime") { const t = T.teams.find(x => x.id === id), r = t.route[t.roundIdx], cur = Number(((t.rooms || {})[r] || {}).adjust || 0); await DB.update("teams/" + id, { [`rooms.${r}.adjust`]: cur + Number(document.getElementById("tadj").value || 0) * 60 }); $modal.innerHTML = ""; return; }
   if (a === "setRound") { await DB.update("teams/" + id, { roundIdx: Number(document.getElementById("round").value), stage: "rooms" }); $modal.innerHTML = ""; return; }
@@ -407,8 +423,10 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 
 function beep() { try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .08; o.start(); o.stop(c.currentTime + .15); } catch (e) {} }
 function goWin(name, url) { let w = null; try { w = window.open("", name); } catch (e) {} if (!w) { location.href = url; return; } try { if (!w.location || w.location.href === "about:blank") w.location.href = url; } catch (e) { w.location.href = url; } try { w.focus(); } catch (e) {} }   // 이미 열린 탭이 있으면 그 탭으로 이동(새로고침 안 함)
-const safeRender = () => { if (T.tab === "settings" || $modal.innerHTML) return; const ae = document.activeElement; if (ae && ae.id === "bnotice") { T.pendingRender = true; return; } render(); };   // 공지 문구를 쓰는 동안에는 화면을 다시 그리지 않음
+const safeRender = () => { if (T.tab === "settings" || $modal.innerHTML) return; const ae = document.activeElement; if (ae && (ae.id === "bnotice" || ae.id === "bulkAdj" || ae.id === "bulkCls")) { T.pendingRender = true; return; } render(); };   // 공지 문구를 쓰는 동안에는 화면을 다시 그리지 않음
 document.addEventListener("input", e => { if (e.target && e.target.id === "bnotice") T.notice = e.target.value; });
+document.addEventListener("input", e => { if (e.target && e.target.id === "bulkAdj") T.bulkV = e.target.value; });
+document.addEventListener("change", e => { if (e.target && e.target.id === "bulkCls") T.bulkC = Number(e.target.value); });
 document.addEventListener("focusout", e => { if (e.target && e.target.id === "bnotice" && T.pendingRender) { T.pendingRender = false; setTimeout(safeRender, 50); } });
 function start() {
   render();
