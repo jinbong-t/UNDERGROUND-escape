@@ -116,9 +116,9 @@ function classDone() {
 /* ---------- 결과 ---------- */
 function renderResult() {
   const rows = teamsView().map(t => ({ t, sc: computeScore(t, evOf(t.id), T.config) }));
-  return `<div class="panel overflow-x-auto mb-4"><table><thead><tr><th>반·모둠</th><th>팀장</th>${[1, 2, 3, 4, 5, 6].map(r => `<th title="${ROOM_NAMES[r]}">${ROOM_SUBJ[r]}</th>`).join("")}<th>최종</th><th>조정</th><th>총점</th><th>등급</th></tr></thead>
-  <tbody>${rows.map(({ t, sc }) => `<tr><td>${t.cls}반 ${t.group}모둠</td><td>${esc(t.leader)}</td>${[1, 2, 3, 4, 5, 6].map(r => `<td>${sc.rooms[r].score ?? "-"}${sc.rooms[r].status === "timeout" ? "<span class='text-xs mute'> 미해결</span>" : ""}</td>`).join("")}
-  <td>${t.finalResult ? sc.finalScore + (sc.fail ? " (-150)" : "") : "-"}</td><td>${Number(t.scoreAdjust || 0) || ""}</td><td class="font-bold gold">${sc.total}</td><td>${sc.grade || "-"}</td></tr>`).join("") || `<tr><td colspan="12" class="mute text-center py-8">기록이 없습니다.</td></tr>`}</tbody></table></div>
+  return `<style>.sc-cell{cursor:pointer}.sc-cell:hover{background:rgba(217,164,65,.18);outline:1px dashed rgba(217,164,65,.6)}</style><div class="text-sm mb-2" style="color:var(--gold2)">✎ 방 점수·최종 점수 칸을 누르면 점수를 직접 입력할 수 있어요 (총점·순위·등급에 바로 반영)</div><div class="panel overflow-x-auto mb-4"><table><thead><tr><th>반·모둠</th><th>팀장</th>${[1, 2, 3, 4, 5, 6].map(r => `<th title="${ROOM_NAMES[r]}">${ROOM_SUBJ[r]}</th>`).join("")}<th>최종</th><th>조정</th><th>총점</th><th>등급</th></tr></thead>
+  <tbody>${rows.map(({ t, sc }) => `<tr><td>${t.cls}반 ${t.group}모둠</td><td>${esc(t.leader)}</td>${[1, 2, 3, 4, 5, 6].map(r => `<td class="sc-cell" data-act="editScore" data-id="${t.id}" data-k="${r}" title="눌러서 점수 직접 입력">${sc.rooms[r].score ?? "-"}${sc.rooms[r].manual ? "<span class='gold text-xs'> ✎수동</span>" : sc.rooms[r].status === "timeout" ? "<span class='text-xs mute'> 미해결</span>" : ""}</td>`).join("")}
+  <td class="sc-cell" data-act="editScore" data-id="${t.id}" data-k="final" title="눌러서 점수 직접 입력">${sc.finalManual ? sc.finalScore + "<span class='gold text-xs'> ✎수동</span>" : t.finalResult ? sc.finalScore + (sc.fail ? " (-150)" : "") : "-"}</td><td>${Number(t.scoreAdjust || 0) || ""}</td><td class="font-bold gold">${sc.total}</td><td>${sc.grade || "-"}</td></tr>`).join("") || `<tr><td colspan="12" class="mute text-center py-8">기록이 없습니다.</td></tr>`}</tbody></table></div>
   <button class="btn btn-gold" data-act="rankImg">📸 전체 순위 결과 이미지 저장</button> <button class="btn btn-line" data-act="csv">CSV 내보내기</button> <button class="btn btn-line" data-act="csvCopy">결과 복사</button> <span id="csvMsg" class="text-sm mute"></span>
   <div class="panel p-4 mt-6"><div class="font-bold mb-1 gold">반별 일괄 점수 조정</div>
     <p class="text-sm mute mb-3">고른 반의 모든 모둠 총점에 같은 점수를 더하거나 뺍니다 <span class="mute">${T.day ? `(${T.day.slice(0, 2)}/${T.day.slice(2)} 모둠만)` : "(모든 날짜)"}</span>. 빼려면 -를 붙이세요(예: -10). 누를 때마다 누적됩니다.</p>
@@ -245,6 +245,27 @@ async function toHome(id) {
   } catch (e) { alertErr(e); }
 }
 function alertErr(e) { const m = (e && (e.code || e.message)) || String(e); uiConfirm(`처리하지 못했습니다: ${m}${/permission/i.test(m) ? " — 교사 권한이 없습니다. PIN으로 다시 들어오거나 Firebase 규칙 게시를 확인해 주세요." : ""}`); }
+function editScore(id, k) {
+  const t = T.teams.find(x => x.id === id); if (!t) return;
+  const sc = computeScore(t, evOf(id), T.config), isF = k === "final";
+  const cur = isF ? (sc.finalManual || t.finalResult ? sc.finalScore : null) : sc.rooms[k].score, man = (t.manual || {})[k];
+  const name = isF ? "최종(사물함·범인)" : `${ROOM_SUBJ[k]} · ${ROOM_NAMES[k]}`;
+  $modal.innerHTML = `<div class="modal"><div class="panel p-6 max-w-sm w-full">
+    <div class="font-bold text-lg mb-1">${t.cls}반 ${t.group}모둠 · ${esc(t.leader)}</div>
+    <div class="mute text-sm mb-4">${name} · 지금 ${cur ?? "-"}점${man != null ? " (수동 입력)" : ""}</div>
+    <div class="flex gap-2 items-center mb-2"><input id="msc" type="number" min="0" max="100" class="w-28 text-lg" value="${cur ?? ""}" placeholder="0~100"><span>점</span></div>
+    <div class="text-xs mute mb-4">0~100 사이로 입력하세요. 저장하면 이 칸은 학생 앱 기록과 관계없이 입력한 점수로 고정되고, 미해결 표시도 사라져요.</div>
+    <div class="flex flex-wrap gap-2"><button class="btn btn-gold" data-act="saveScore" data-id="${id}" data-k="${k}">저장</button>${man != null ? `<button class="btn btn-line" data-act="clearScore" data-id="${id}" data-k="${k}">수동 입력 지우기(자동 점수로)</button>` : ""}<button class="btn btn-line" data-act="close">취소</button></div>
+    <div id="mscMsg" class="text-sm mt-2"></div></div></div>`;
+  setTimeout(() => { const e = document.getElementById("msc"); if (e) { e.focus(); e.select(); } }, 50);
+}
+async function saveScore(id, k, clear) {
+  const msg = document.getElementById("mscMsg");
+  let v = null;
+  if (!clear) { const raw = (document.getElementById("msc") || {}).value; v = Math.round(Number(raw)); if (raw === "" || isNaN(v) || v < 0 || v > 100) { if (msg) msg.innerHTML = `<span style="color:var(--red)">0~100 사이 숫자를 입력하세요.</span>`; return; } }
+  try { await DB.update("teams/" + id, { ["manual." + k]: clear ? DB.DEL : v }); $modal.innerHTML = ""; render(); }
+  catch (e) { if (msg) msg.innerHTML = `<span style="color:var(--red)">저장하지 못했어요. 인터넷 확인 후 다시 눌러 주세요.</span>`; }
+}
 async function bulkAdj() {
   const c = Number((document.getElementById("bulkCls") || {}).value || T.bulkC || 1), v = Math.round(Number((document.getElementById("bulkAdj") || {}).value || T.bulkV || 0));
   if (!v) { T.bulkMsg = `<span style="color:var(--red)">더하거나 뺄 점수를 입력하세요.</span>`; return render(); }
@@ -270,7 +291,7 @@ async function resetTeam(id) {
   const evs = await DB.listCol(`teams/${id}/events`);
   for (const e of evs) await DB.del(`teams/${id}/events/${e.id}`);
   for (const q of T.reqs.filter(q => q.teamId === id)) await DB.del("requests/" + q.id);
-  await DB.update("teams/" + id, { roundIdx: 0, stage: "video", rooms: {}, finalTries: 0, finalUnlocked: false, finalResult: "", unlockFails: 0, unlockLockedUntil: 0, scoreAdjust: 0, unlockKey: DB.DEL });
+  await DB.update("teams/" + id, { roundIdx: 0, stage: "video", rooms: {}, finalTries: 0, finalUnlocked: false, finalResult: "", unlockFails: 0, unlockLockedUntil: 0, scoreAdjust: 0, unlockKey: DB.DEL, manual: DB.DEL });
   $modal.innerHTML = "";
 }
 
@@ -383,6 +404,9 @@ document.addEventListener("click", async e => {
   if (a === "deliver") { const q = T.reqs.find(x => x.id === id); try { if (q) await DB.update("teams/" + q.teamId, { [`rooms.${q.room}.delivered`]: true }); await DB.update("requests/" + id, { status: "done", doneAt: DB.TS }); } catch (e) { alertErr(e); } return; }
   if (a === "manage") return manage(id);
   if (a === "bulkAdj") return bulkAdj();
+  if (a === "saveScore") return saveScore(b.dataset.id, b.dataset.k, false);
+  if (a === "clearScore") return saveScore(b.dataset.id, b.dataset.k, true);
+  if (a === "editScore") return editScore(b.dataset.id, b.dataset.k);
   if (a === "adjScore") { const t = T.teams.find(x => x.id === id); await DB.update("teams/" + id, { scoreAdjust: Number(t.scoreAdjust || 0) + Number(document.getElementById("adj").value || 0) }); $modal.innerHTML = ""; return; }
   if (a === "adjTime") { const t = T.teams.find(x => x.id === id), r = t.route[t.roundIdx], cur = Number(((t.rooms || {})[r] || {}).adjust || 0); await DB.update("teams/" + id, { [`rooms.${r}.adjust`]: cur + Number(document.getElementById("tadj").value || 0) * 60 }); $modal.innerHTML = ""; return; }
   if (a === "setRound") { await DB.update("teams/" + id, { roundIdx: Number(document.getElementById("round").value), stage: "rooms" }); $modal.innerHTML = ""; return; }

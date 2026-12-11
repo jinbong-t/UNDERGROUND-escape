@@ -124,7 +124,7 @@ function mergeConfig(c) {
 
 /* ===== 점수 계산 (events + team에서 매번 계산) ===== */
 function computeScore(team, events, config) {
-  const rooms = {};
+  const rooms = {}, man = (team && team.manual) || {};
   let sum = 0, unsolved = 0, done = 0, hints = 0, wrongs = 0;
   for (let r = 1; r <= 6; r++) {
     const ev = events.filter(e => e.room === r);
@@ -132,22 +132,27 @@ function computeScore(team, events, config) {
     const h1 = ev.filter(e => e.type === "hint" && e.level === 1).length;
     const h2 = ev.filter(e => e.type === "hint" && e.level === 2).length;
     const st = (team.rooms && team.rooms[r] && team.rooms[r].status) || "";
-    let score = null;
-    if (st === "timeout") { score = 50; unsolved++; done++; }
-    else if (st === "solved") { score = Math.max(50, 100 - Math.min(2 * wrong, 20) - 5 * h1 - 10 * h2); done++; }
+    let score = null, un = false, dn = false;
+    if (st === "timeout") { score = 50; un = true; dn = true; }
+    else if (st === "solved") { score = Math.max(50, 100 - Math.min(2 * wrong, 20) - 5 * h1 - 10 * h2); dn = true; }
+    const mv = man[r], manual = mv != null && mv !== "" && !isNaN(Number(mv));   // 교사가 직접 입력한 방 점수가 있으면 그 점수로 (12/11)
+    if (manual) { score = Number(mv); un = false; dn = true; }
+    if (un) unsolved++; if (dn) done++;
     if (score != null) sum += score;
     hints += h1 + h2; wrongs += wrong;
-    rooms[r] = { status: st, wrong, h1, h2, score };
+    rooms[r] = { status: st, wrong, h1, h2, score, manual };
   }
   const fw = events.filter(e => e.type === "wrong" && e.room === "final").length;
   let finalScore = 0, fail = false;
   if (team.finalResult === "success") finalScore = Math.max(50, 100 - 2 * fw);
   else if (team.finalResult === "fail") { finalScore = 50; fail = true; }
+  const mf = man.final, finalManual = mf != null && mf !== "" && !isNaN(Number(mf));
+  if (finalManual) { finalScore = Number(mf); fail = false; }
   const adj = Number(team.scoreAdjust || 0);
   const total = Math.min(700, sum + finalScore - (fail ? 150 : 0) + adj);   // 최종 점수는 700점을 넘지 않음
   let grade = "";
-  if (team.finalResult) grade = fail ? "수습 탐정" : (total >= 630 && unsolved === 0 ? "수석 탐정" : total >= 525 ? "정예 탐정" : "수습 탐정");
-  return { rooms, sum, finalScore, fail, total, unsolved, done, hints, wrongs: wrongs + fw, grade };
+  if (team.finalResult || finalManual) grade = fail ? "수습 탐정" : (total >= 630 && unsolved === 0 ? "수석 탐정" : total >= 525 ? "정예 탐정" : "수습 탐정");
+  return { rooms, sum, finalScore, fail, total, unsolved, done, hints, wrongs: wrongs + fw, grade, finalManual };
 }
 
 /* ===== 데이터 계층: Firebase 또는 체험 모드 ===== */
